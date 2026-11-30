@@ -6,8 +6,10 @@ export let title: string;
 export let items: { name: string}[];
 export let counts: Record<string, number> = {};
 export let field: OperatorKey;   // which filter field to update
-export let operatorMode: boolean = true; 
+export let operatorButtons: boolean = true //if to show operator button
+export let operatorMode: boolean = true; // AND / OR / NOt or only NOT
 export let help: string = ""; 
+export let searchable: boolean = true
 
 const id = title.toLowerCase().replace(/\W+/g, '-')
 
@@ -108,7 +110,7 @@ function showLess() {
       <button
         popovertarget="{id}-popover"
         style="anchor-name: --{id}"
-        class="rounded-md border border-neutral-300 px-1 py-0.5 cursor-help uppercase"
+        class="rounded-md border bg-white/55 border-neutral-300 px-1 py-0.5 cursor-help uppercase"
       >
         Info
       </button>
@@ -136,6 +138,7 @@ function showLess() {
 
   
   <div class="max-h-72 overflow-y-auto pr-1">
+  {#if searchable}
  <input
     type="search"
     aria-label={`Search ${title}`}
@@ -143,6 +146,7 @@ function showLess() {
     placeholder={`Search ${title.toLowerCase()}...`}
     class="mt-2 p-2 border border-neutral-300 rounded-md w-full bg-white"
   />
+  {/if}
 
   <ul class="mt-2 space-y-1">
     {#each visibleItems as item}
@@ -190,23 +194,25 @@ function showLess() {
         </button>
       {/if}
    </div>
+   {#if operatorButtons}
   <div class="flex gap-1 justify-end place-items-center">
-  <span>{operatorMode ? "Searching mode:" : "Filter:"}</span>
-  {#each visibleModes as m}
-    <button
-      type="button"
-      aria-pressed={mode === m}
-      class={`px-2 py-1 rounded text-xs border cursor-pointer ${
-        mode === m
-          ? "bg-brand-600 text-white border-brand-600"
-          : "bg-white border-neutral-300"
-      }`}
-      on:click={() => setMode(m)}
-    >
-      {m}
-    </button>
-  {/each}
-</div>
+    <span>{operatorMode ? "Searching mode:" : "Filter:"}</span>
+    {#each visibleModes as m}
+      <button
+        type="button"
+        aria-pressed={mode === m}
+        class={`px-2 py-1 rounded text-xs border cursor-pointer ${
+          mode === m
+            ? "bg-brand-600 text-white border-brand-600"
+            : "bg-white border-neutral-300"
+        }`}
+        on:click={() => setMode(m)}
+      >
+        {m}
+      </button>
+    {/each}
+  </div>
+  {/if}
   </div>
 </details>
 </div>

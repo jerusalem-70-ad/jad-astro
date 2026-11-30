@@ -60,7 +60,7 @@ onMount(() => {
   chart = echarts.init(container);
  chart.setOption(getPieChartOption([], "keywords", 0, mode));
   // clickable pies only as feature
- //if (mode === "featured") {
+ if (mode === "featured") {
       chart.on("click", (params: any) => {
         if (params.data) {
           window.location.href = withBasePath(
@@ -68,7 +68,7 @@ onMount(() => {
         );
         }
       });
-  //  }
+  }
 
   const resize = () => chart?.resize();
   window.addEventListener("resize", resize);

@@ -167,6 +167,7 @@ async function generate() {
 
       { name: "cluster", type: "string[]", facet: true, optional: true },
       { name: "keywords", type: "string[]", facet: true, optional: true },
+      { name: "status", type: "string[]", facet: true, optional: true },
       // get dates as separate numbers for filtering 'from -to' in the frontend
       { name: "work_date_not_before", type: "int32", facet: true, sort: true },
       { name: "work_date_not_after", type: "int32", facet: true, sort: true },
@@ -231,6 +232,7 @@ async function generate() {
         keywords:
           value.keywords.flatMap((k) => k.subkeywords.map((sk) => sk.label)) ||
           [],
+        status: [value.status],
         work_date_not_before: workDate.not_before || 70,
         work_date_not_after: workDate.not_after || 1600,
         connectedness: value.transmission_graph?.graph?.nodes?.length - 1 || 0,

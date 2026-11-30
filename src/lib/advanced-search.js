@@ -113,6 +113,7 @@ const centuryComparator = (a, b) => {
 
 // refinements list in panel function
 const refinementListAuthor = wrapInPanel("Autor");
+const refinementListStatus = wrapInPanel("Status");
 const refinementListWork = wrapInPanel("Work");
 const refinementListGenre = wrapInPanel("Genre");
 const refinementListManuscript = wrapInPanel("Manuscripts");
@@ -573,6 +574,11 @@ search.addWidgets(
       showMoreLimit: 50,
       limit: 10,
       searchablePlaceholder: "e.g. Pentecost",
+    }),
+
+    refinementListStatus({
+      container: "#refinement-list-status",
+      attribute: "status",
     }),
 
     hierarchicalMenuBibl({

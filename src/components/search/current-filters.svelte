@@ -9,7 +9,6 @@
   type Mode = "OR" | "AND" | "NOT";
 
   // Record<ListKey, string> forces a label for EVERY list filter.
-  // If you add a filter to the store, TypeScript flags this object until you add a label.
   const LABELS: Record<ListKey, string> = {
     authors: "Authors",
     works: "Works",
@@ -21,7 +20,9 @@
     bibl_ref: "Biblical references",
     manuscripts: "Manuscripts",
     rec_id: "Passage ID", 
-    clusters: "Cluster"
+    clusters: "Cluster",
+    connectedness: "Connectedness",
+    status: "Status"
   };
 
   // Fixed display order

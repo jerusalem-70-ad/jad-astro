@@ -18,10 +18,11 @@ export const FIELD_MAP = {
   lit_ref: "liturgical_references",
   bibl_ref: "biblical_ref_lvl0",
   manuscripts: "manuscripts",
+  status: "status",
 };
 
 const FACET_FIELDS =
-  "connectedness, rec_id, work.author.name, work.title, work.genre, keywords, cluster, work.author.place.value, work.date.century, biblical_ref_lvl0, liturgical_references, manuscripts";
+  "connectedness, rec_id, work.author.name, work.title, work.genre, keywords, cluster, work.author.place.value, work.date.century, biblical_ref_lvl0, liturgical_references, manuscripts, status";
 
 // unlike the other fields connectedness is a number
 const NUMERIC_FIELDS = new Set(["connectedness"]);

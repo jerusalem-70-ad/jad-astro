@@ -38,6 +38,7 @@ let allLitRef: FacetItem[] = [];
 let allBiblRef: FacetItem[] = [];
 let allManuscripts: FacetItem[] = [];
 let allClusters: FacetItem[] = [];
+let allStatus: FacetItem[] = [];
 
 let authorCounts: CountMap = {};
 let workCounts: CountMap = {};
@@ -49,7 +50,7 @@ let litRefCounts: CountMap = {};
 let biblRefCounts: CountMap = {};
 let manuscriptCounts: CountMap = {};
 let clusterCounts: CountMap = {};
-
+let statusCounts: CountMap = {};
 let searchToken = 0;
 
 
@@ -98,6 +99,7 @@ async function updateSearch(currentFilters : Filters) {
   allLitRef      = master(allLitRef, res, "liturgical_references");
   allBiblRef     = master(allBiblRef, res, "biblical_ref_lvl0");
   allManuscripts = master(allManuscripts, res, "manuscripts");
+  allStatus      = master(allStatus, res, "status");
 
   // ---------- DYNAMIC COUNTS ----------
   authorCounts     = countsFor("authors", "work.author.name");
@@ -110,6 +112,7 @@ async function updateSearch(currentFilters : Filters) {
   litRefCounts     = countsFor("lit_ref", "liturgical_references");
   biblRefCounts    = countsFor("bibl_ref", "biblical_ref_lvl0");
   manuscriptCounts = countsFor("manuscripts", "manuscripts");
+  statusCounts     = countsFor("status", "status");
 }
 
 // whenever filters change (store), start a new Typesense query
@@ -258,6 +261,15 @@ $: updateSearch($filters);
         title="Connectedness"
         field="connectedness"
         help="Number of related passages (i.e. sources or derivates)."
+        />
+       <FilterList
+        title="Status"
+        searchable = {false}
+        items={allStatus}
+        field= "status"
+        counts={statusCounts}
+        help="Shows the status of the entry"
+        operatorButtons={false}
         />
    </div>
   

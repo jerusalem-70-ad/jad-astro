@@ -25,6 +25,8 @@ export const defaultFilters: Filters = {
   manuscripts: [],
   rec_id: [],
   clusters: [],
+  status: [],
+  connectedness: [],
   query: "",
   operators: {
     authors: "OR",
@@ -37,6 +39,8 @@ export const defaultFilters: Filters = {
     bibl_ref: "OR",
     manuscripts: "OR",
     clusters: "OR",
+    status: "OR",
+    connectedness: "OR",
   },
   excludes: {
     authors: false,
@@ -48,7 +52,9 @@ export const defaultFilters: Filters = {
     lit_ref: false,
     bibl_ref: false,
     manuscripts: false,
+    status: false,
     clusters: false,
+    connectedness: false,
   },
 };
 

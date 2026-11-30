@@ -134,7 +134,7 @@ const steps = [1, 2, 3];
                   ))
                   : "N/A"
                 }                
-            {passage.work[0]?.date[0]?.value ? ` (${passage.work[0]?.date[0]?.value}${passage.work[0]?.date_certainty === false ? " ?" : ""})` : ""} 
+            {passage.work[0]?.date[0]?.value ? ` (${passage.work[0]?.date[0]?.value}${passage.work[0]?.date_certainty === false ? "?" : ""})` : ""} 
             
             
           </dd>
@@ -168,8 +168,8 @@ const steps = [1, 2, 3];
                             <span>
                               (f. {ms.position_in_ms})
                               {ms.facsimile_position && (
-                                <NavLink href={ms.facsimile_position}>
-                                  Facsimile{" "}
+                               <NavLink href={ms.facsimile_position}>
+                                   {" "}Facsimile{" "}
                                   <Icon
                                     name="lucide:external-link"
                                     class="size-4 inline-flex"
