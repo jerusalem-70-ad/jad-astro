@@ -10,7 +10,7 @@ const id = title.toLowerCase().replace(/\W+/g, '-')
   const min = 0;
   const max = 30;
 
-  $: currentValue = Number($filters[field]?.[0] ?? min);
+  $: currentValue = Number($filters[field as keyof typeof $filters]?.[0] ?? min);
 
   function updateConnectedness(value: string) {
     const number = Number(value);
@@ -33,7 +33,7 @@ const id = title.toLowerCase().replace(/\W+/g, '-')
       <button
         popovertarget="{id}-popover"
         style="anchor-name: --{id}"
-        class="rounded-md border border-neutral-300 px-1 py-0.5 cursor-help uppercase"
+        class="rounded-md bg-white/55 border border-neutral-300 px-1 py-0.5 cursor-help uppercase"
       >
         Info
       </button>

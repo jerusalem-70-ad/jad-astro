@@ -61,7 +61,7 @@ onMount(() => {
 
     // Only in featured mode. In a card the click should bubble up to the
     // <button> in VizArea, which promotes the card to the center.
-    // if (mode === "featured") {
+     if (mode === "featured") {
       chart.on("click", (params: any) => {
         if (params.data) {
           window.location.href = withBasePath(
@@ -69,7 +69,7 @@ onMount(() => {
           );
         }
       });
-   // }
+   }
 
     const ro = new ResizeObserver(() => chart?.resize());
     ro.observe(container);

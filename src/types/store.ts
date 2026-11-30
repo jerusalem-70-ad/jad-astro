@@ -13,6 +13,8 @@ export type OperatorKey =
   | "lit_ref"
   | "bibl_ref"
   | "manuscripts"
+  | "connectedness"
+  | "status"
   | "clusters";
 
 export interface Filters {
@@ -27,12 +29,14 @@ export interface Filters {
   manuscripts: string[];
   rec_id: string[];
   clusters: string[];
+  connectedness: string[];
+  status: string[];
 
   query: string;
 
   operators: Record<OperatorKey, FilterOperator>;
 
-  // true = "NOT any of these values" for that field
+  // true = field to have only operator "NOT"
   excludes: Record<OperatorKey, boolean>;
 }
 export type ListKey = {

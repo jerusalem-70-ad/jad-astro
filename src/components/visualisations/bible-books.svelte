@@ -45,7 +45,7 @@ let passageCount = 0;
     chart = echarts.init(container);
     chart.setOption(getPieChartOption([], "references", 0, mode));
 
-     //if (mode === "featured") {
+     if (mode === "featured") {
       chart.on("click", (params: any) => {
         if (params.data) {
           window.location.href = withBasePath(
@@ -53,7 +53,7 @@ let passageCount = 0;
         );
         }
       });
-    //}
+    }
 
      const resize = () => chart?.resize();
   window.addEventListener("resize", resize);
