@@ -2,134 +2,79 @@
 import FilterList from "@/components/search/filter.svelte";
 import FilterListId from "@/components/search/filter-id.svelte";
 import FilterConnectedness from "@/components/search/filter-connectedness.svelte";
+import FilterDatRange from "@/components/search/filter-date-range.svelte";
 import { filters } from "@/stores/jad_store.js";
+import { LIST_FILTERS } from "@/lib/search/filter-config.ts";
+import { runSearch, fetchOwnFacets, getFacet } from "@/lib/search/typsense-search.ts";
 
-import { runSearch, fetchOwnFacets } from "@/lib/search/typsense-search.js";
+import Info from "@lucide/svelte/icons/info";
+import X from "@lucide/svelte/icons/x";
 
-import Info from '@lucide/svelte/icons/info';
-import X from '@lucide/svelte/icons/x';
+import type { Filters, OperatorKey } from "@/types/store";
+  import FilterDateRange from "@/components/search/filter-date-range.svelte";
 
-import type { Filters, ListKey, OperatorKey } from "@/types/store";
-
-type FacetCount = { value: string; count: number };
-type FacetResponse =
-  | { facet_counts?: { field_name: string; counts: FacetCount[] }[] }
-  | null
-  | undefined;
 
 type CountMap = Record<string, number>;
+type FacetItem = { name: string };
 
-// Cast once, in one place, instead of at every use
+// All options per filter, filled once and then kept (so options never disappear while filtering)
+let masterLists: Partial<Record<OperatorKey, FacetItem[]>> = {};
 
+// How many results each option has right now (changes with every search)
+let counts: Partial<Record<OperatorKey, CountMap>> = {};
 
-interface FacetItem {
-  name: string;
-  count: number;
-}
-
-
-let allAuthors: FacetItem[] = [];
-let allWorks: FacetItem[] = [];
-let allGenres: FacetItem[] = [];
-let allKeywords: FacetItem[] = [];
-let allPlace: FacetItem[] = [];
-let allCentury: FacetItem[] = [];
-let allLitRef: FacetItem[] = [];
-let allBiblRef: FacetItem[] = [];
-let allManuscripts: FacetItem[] = [];
-let allClusters: FacetItem[] = [];
-let allStatus: FacetItem[] = [];
-
-let authorCounts: CountMap = {};
-let workCounts: CountMap = {};
-let genreCounts: CountMap = {};
-let keywordCounts: CountMap = {};
-let placeCounts: CountMap = {};
-let centuryCounts: CountMap = {};
-let litRefCounts: CountMap = {};
-let biblRefCounts: CountMap = {};
-let manuscriptCounts: CountMap = {};
-let clusterCounts: CountMap = {};
-let statusCounts: CountMap = {};
+// Used to ignore answers of old requests when the user clicks quickly
 let searchToken = 0;
 
 
-//helpers
-
-function getFacet(response: FacetResponse, name: string): FacetCount[] {
-  return response?.facet_counts?.find((f) => f.field_name === name)?.counts ?? [];
-}
-
-// Master list: filled once, then kept as it is
-function master(current: FacetItem[], response: FacetResponse, name: string): FacetItem[] {
-  if (current.length > 0) return current;
-  return getFacet(response, name)
-    .map((c) => ({ name: c.value, count: c.count }))
-    .sort((a, b) => b.count - a.count);
-}
- 
-// async function to start typsense query
-async function updateSearch(currentFilters : Filters) {
-
+async function updateSearch(currentFilters: Filters) {
   const token = ++searchToken;
 
-  // main search (updates graph ids)
-  const res = await runSearch(currentFilters);
+  // The two requests don't depend on each other, so run them at the same time
+  const [res, own] = await Promise.all([
+    runSearch(currentFilters),      // main search (also updates the graph ids)
+    fetchOwnFacets(currentFilters), // counts for OR / NOT fields that have a selection
+  ]);
 
   if (token !== searchToken || !res) return;
 
-// 2) extra facet queries, only for OR / NOT fields that have selected values
-  const own = await fetchOwnFacets(currentFilters);
-  if (token !== searchToken) return;
+  const nextCounts: Partial<Record<OperatorKey, CountMap>> = {};
+  const nextMaster = { ...masterLists };
 
- // Own facets if this field has them, otherwise the main response
-  const countsFor = (key: ListKey, name: string): CountMap =>
-    Object.fromEntries(
-      (own[key] ?? getFacet(res, name)).map((c) => [c.value, c.count])
-    );
+  for (const { key, facet } of LIST_FILTERS) {
+    // Own facets if this field has them, otherwise the main response
+    const list = own[key] ?? getFacet(res, facet);
 
- // ---------- MASTER LISTS ----------
-  allAuthors     = master(allAuthors, res, "work.author.name");
-  allWorks       = master(allWorks, res, "work.title");
-  allGenres      = master(allGenres, res, "work.genre");
-  allKeywords    = master(allKeywords, res, "keywords");
-  allClusters    = master(allClusters, res, "cluster");
-  allPlace       = master(allPlace, res, "work.author.place.value");
-  allCentury     = master(allCentury, res, "work.date.century");
-  allLitRef      = master(allLitRef, res, "liturgical_references");
-  allBiblRef     = master(allBiblRef, res, "biblical_ref_lvl0");
-  allManuscripts = master(allManuscripts, res, "manuscripts");
-  allStatus      = master(allStatus, res, "status");
+    nextCounts[key] = Object.fromEntries(list.map((c) => [c.value, c.count]));
 
-  // ---------- DYNAMIC COUNTS ----------
-  authorCounts     = countsFor("authors", "work.author.name");
-  workCounts       = countsFor("works", "work.title");
-  genreCounts      = countsFor("genres", "work.genre");
-  keywordCounts    = countsFor("keywords", "keywords");
-  clusterCounts    = countsFor("clusters", "cluster");
-  placeCounts      = countsFor("place", "work.author.place.value");
-  centuryCounts    = countsFor("century", "work.date.century");
-  litRefCounts     = countsFor("lit_ref", "liturgical_references");
-  biblRefCounts    = countsFor("bibl_ref", "biblical_ref_lvl0");
-  manuscriptCounts = countsFor("manuscripts", "manuscripts");
-  statusCounts     = countsFor("status", "status");
+    // Master list: only filled the first time, sorted by count
+    if (!nextMaster[key]?.length) {
+      nextMaster[key] = [...list]
+        .sort((a, b) => b.count - a.count)
+        .map((c) => ({ name: c.value }));
+    }
+  }
+
+  // Assign new objects: this is what tells Svelte to update the screen
+  counts = nextCounts;
+  masterLists = nextMaster;
 }
 
-// whenever filters change (store), start a new Typesense query
+// Whenever filters change (store), start a new Typesense query
 $: updateSearch($filters);
 </script>
-<div class="space-y-2">
- <!-- Replaces the old <button id="filter-info"> and the whole <dialog> -->
 
-<button
-  id="filter-info"
-  type="button"
-  popovertarget="filter-info-popover"
-  class="flex w-full cursor-help gap-2 justify-center items-center py-2 text-lg font-bold border border-neutral-200 shadow-xs rounded-md p-2 bg-brand-400 text-white [anchor-name:--filter-info]"
->
-  <h2>How to</h2>
-  <Info></Info>
-</button>
+<div class="space-y-2">
+  <!-- Info button + popover -->
+  <button
+    id="filter-info"
+    type="button"
+    popovertarget="filter-info-popover"
+    class="flex w-full cursor-help gap-2 justify-center items-center py-2 text-lg font-bold border border-neutral-200 shadow-xs rounded-md p-2 bg-brand-400 text-white [anchor-name:--filter-info]"
+  >
+    <h2>How to</h2>
+    <Info></Info>
+  </button>
 
 <div
   popover
@@ -175,102 +120,26 @@ $: updateSearch($filters);
 </div>
  
 
-   <div class="space-y-4">
-    <FilterListId
-      title="Passage ID"
-      field="rec_id"
-       />
-     <FilterList
-      title="Authors"
-      field="authors"
-      items={allAuthors}
-      counts={authorCounts}
-      operatorMode={false}
-       />
-     
-       <FilterList
-      title="Works"
-      field="works"
-      items={allWorks}
-      operatorMode={false}
-      counts={workCounts}
-       />
-      <FilterList
-          title="Genres"
-          field="genres"
-          items={allGenres}
-          counts={genreCounts}
-      operatorMode={false}
+  <div class="space-y-4">
+    <FilterListId title="Passage ID" field="rec_id" />
 
-      />
+    {#each LIST_FILTERS as f (f.key)}
       <FilterList
-          title="Keywords"
-          items={allKeywords}
-          field="keywords"
-          counts={keywordCounts}
+        title={f.title}
+        field={f.key}
+        items={masterLists[f.key] ?? []}
+        counts={counts[f.key] ?? {}}
+        modes={f.modes}
+        searchable={f.searchable}
+        help={f.help}
       />
-       <FilterList
-          title="Clusters"
-          items={allClusters}
-          field="clusters"
-          counts={clusterCounts}
-          help="Passages are thematically analysed and grouped in clusters."
+    {/each}
+    <FilterDateRange
       />
-      <FilterList
-          title="Place"
-          items={allPlace}
-          field="place"
-      operatorMode={false}
-          counts={placeCounts}
-      help="Place where the work was written."
-
-      />
-      <FilterList
-          title="Century"
-          items={allCentury}
-          field="century"
-          counts={centuryCounts}
-        help="Century when the work was written."
-     
-      />
-      <FilterList
-          title="Liturgical References"
-          items={allLitRef}
-          field="lit_ref"
-          counts={litRefCounts}
-        help="References to liturgical feasts detected in the passages."
-
-      />
-      <FilterList
-          title="Biblical References"
-          items={allBiblRef}
-          field="bibl_ref"
-          counts={biblRefCounts}
-        help="References to Biblical texts detected in the passages."
-
-      />
-      <FilterList
-          title="Manuscripts"
-          items={allManuscripts}
-          field="manuscripts"
-          counts={manuscriptCounts}
-          help="Manuscripts containing the passages."
-
-      />
-      <FilterConnectedness
-        title="Connectedness"
-        field="connectedness"
-        help="Number of related passages (i.e. sources or derivates)."
-        />
-       <FilterList
-        title="Status"
-        searchable = {false}
-        items={allStatus}
-        field= "status"
-        counts={statusCounts}
-        help="Shows the status of the entry"
-        operatorButtons={false}
-        />
-   </div>
-  
+    <FilterConnectedness
+      title="Connectedness"
+      field="connectedness"
+      help="Number of related passages (i.e. sources or derivates)."
+    />
+  </div>
 </div>

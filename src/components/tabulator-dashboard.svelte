@@ -114,9 +114,9 @@ import GraphContainer from "@/components/visualisations/graph-container.svelte";
     {mode}
     title="Passages Table"
     what="Browse the passages matching the current filters in a table."
-    how="Use the header filters to narrow the table further. Drag column borders to resize them. Click a row to open the passage."
+    how="Use the header filters to narrow the results further. Click a row to open the passage."
     why="Read and compare the passages behind the visualisations."
-    questions="Which passages are behind a pattern I see in the other charts?"
+    questions="Which passages are behind a pattern you see in the other charts?"
   />
   {#if mode === "featured"}
     <div class="text-sm w-full min-w-0 max-w-full">
