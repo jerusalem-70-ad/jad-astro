@@ -20,6 +20,11 @@ export interface FacetResponse {
   facet_counts?: { field_name: string; counts: FacetCount[] }[];
 }
 
+type IdDoc = { id: string };
+
+// Every search below only asks for the "id" field (include_fields: "id")
+const documents = () => client.collections<IdDoc>(COLLECTION).documents();
+
 // ---------- Constants ----------
 const client = createTypesenseClient();
 const COLLECTION = "JAD-temp";
@@ -171,15 +176,12 @@ export async function searchTypesense(
     };
 
     // Page 1: ids AND facet counts
-    const first = await client
-      .collections(COLLECTION)
-      .documents()
-      .search<{ id: string }>({
-        ...base,
-        page: 1,
-        facet_by: FACET_FIELDS,
-        max_facet_values: 500,
-      });
+    const first = await documents().search({
+      ...base,
+      page: 1,
+      facet_by: FACET_FIELDS,
+      max_facet_values: 500,
+    });
 
     // stale query protection
     if (token !== currentSearchToken) return null;
@@ -192,10 +194,7 @@ export async function searchTypesense(
     if (lastPage > 1) {
       const pages = await Promise.all(
         Array.from({ length: lastPage - 1 }, (_, i) =>
-          client
-            .collections(COLLECTION)
-            .documents()
-            .search<{ id: string }>({ ...base, page: i + 2 }),
+          documents().search({ ...base, page: i + 2 }),
         ),
       );
 

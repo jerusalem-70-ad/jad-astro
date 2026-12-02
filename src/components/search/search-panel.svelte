@@ -2,7 +2,7 @@
 import FilterList from "@/components/search/filter.svelte";
 import FilterListId from "@/components/search/filter-id.svelte";
 import FilterConnectedness from "@/components/search/filter-connectedness.svelte";
-import FilterDatRange from "@/components/search/filter-date-range.svelte";
+import FilterDateRange from "@/components/search/filter-date-range.svelte";
 import { filters } from "@/stores/jad_store.js";
 import { LIST_FILTERS } from "@/lib/search/filter-config.ts";
 import { runSearch, fetchOwnFacets, getFacet } from "@/lib/search/typsense-search.ts";
@@ -11,7 +11,18 @@ import Info from "@lucide/svelte/icons/info";
 import X from "@lucide/svelte/icons/x";
 
 import type { Filters, OperatorKey } from "@/types/store";
-  import FilterDateRange from "@/components/search/filter-date-range.svelte";
+  import Filter from "@/components/search/filter.svelte";
+
+// props to control if to include search field and sort 
+export let showQuery = false;
+export let showSort = false
+
+// prop to use only selected filters - default use all
+export let filterKeys: OperatorKey[] | undefined = undefined // undefined for all filters
+
+$: visibleFilters = filterKeys
+  ? LIST_FILTERS.filter(f => filterKeys.includes(f.key))
+  : LIST_FILTERS
 
 
 type CountMap = Record<string, number>;
@@ -123,7 +134,7 @@ $: updateSearch($filters);
   <div class="space-y-4">
     <FilterListId title="Passage ID" field="rec_id" />
 
-    {#each LIST_FILTERS as f (f.key)}
+    {#each visibleFilters as f (f.key)}
       <FilterList
         title={f.title}
         field={f.key}
@@ -135,6 +146,8 @@ $: updateSearch($filters);
       />
     {/each}
     <FilterDateRange
+      title ="Year range"
+      help="Filter for passages whose dating overlaps this range."
       />
     <FilterConnectedness
       title="Connectedness"

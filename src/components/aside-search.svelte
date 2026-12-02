@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import instantsearch from "instantsearch.js";
   import TypesenseInstantsearchAdapter from "typesense-instantsearch-adapter";
+  import FilterPanel from "@/components/search/filter-panel.svelte";
   import {
     searchBox,
     infiniteHits,
@@ -74,7 +75,7 @@ let dialog: HTMLDialogElement;
         container: statsContainer,
          templates: {
         text(data, { html }) {
-          let count = "";
+          let count = ""
 
           if (data.hasManyResults) {
             count += `${data.nbHits} passages`;
@@ -224,71 +225,70 @@ let dialog: HTMLDialogElement;
     initSearch();
   });
 
-  // handle dialog
-   
-
-  function handleDialog() {
-    dialog.showModal();
-  }
-
-  function closeDialog() {
-    dialog.close();
-  }
-  function handleBackdropClick(event: MouseEvent) {
-    if (event.target === dialog) {
-      dialog.close();
-    }
-  }
+  
 </script>
 
-    <aside bind:this={container} 
-      class="min-h-full bg-white border-r border-brand-200"
+<aside bind:this={container}  class="min-h-full bg-white border-r border-brand-200">
+    <div class="space-y-2">
+  <!-- Info button + popover -->
+      <button
+        id="filter-info"
+        type="button"
+        popovertarget="filter-info-popover"
+        class="flex w-full cursor-help gap-2 justify-center items-center py-2 text-lg font-bold border border-neutral-200 shadow-xs rounded-md p-2 bg-brand-400 text-white [anchor-name:--filter-info]"
       >
-      <div class="flex gap-2 justify-center items-center py-2">
-        <h2 class="text-xl font-bold text-brand-800 text-center pt-2 font-mono">How To</h2>
-            <button id="filter-info" onclick={handleDialog}>
-              <Info class="text-brand-800 font-light cursor-pointer"></Info>
-            </button>
-          </div>
-         <dialog bind:this={dialog} onclick={handleBackdropClick} class="p-5 border border-brand-600 rounded-md max-w-1/2">
-          <div class="prose">
-            <p>
-             The Quick Search allows you to search the corpus without leaving the current page.
-              You can search the full text or quickly filter passages by <strong>author</strong> and 
-              <strong>work</strong>; the matching passages are displayed below the search fields.
-            </p>
-            <p>
-            Clicking a passage from the results {enableGraph ? 'displays the text-similarities' 
-            : comparison ? 'displays the textual relations' 
-            : 'opens the detailed view page'} for the selected passage.
-            </p>
-            <button
-              type="button"
-              onclick={closeDialog}
-              aria-label="Close"
-              class="inline-flex items-center font-semibold mt-4 cursor-pointer rounded-md bg-brand-600/90 px-4 py-2 text-lg text-white hover:bg-brand-500"
-            >
-              Close <X></X>
-            </button>
-          </div>
-        </dialog>
+        <h2>How to</h2>
+        <Info></Info>
+      </button>
+
+      <div
+        popover
+        id="filter-info-popover"
+        class="m-0 mt-1 inset-auto w-xl max-w-[90vw] max-h-[80vh] overflow-y-auto rounded-md border border-brand-600 bg-white p-0 shadow-lg
+              [position-anchor:--filter-info] [position-area:bottom_span-right] [position-try-fallbacks:flip-block,flip-inline]"
+      >
+        <h1 class="font-semibold text-lg bg-brand-600/90 text-white p-5 prose">How to use the filters?</h1>
+
+        <div class="prose p-5">
+                  <p>
+                  The Quick Search allows you to search the corpus without leaving the current page.
+                    You can search the full text or quickly filter passages by <strong>author</strong> and 
+                    <strong>work</strong>; the matching passages are displayed below the search fields.
+                  </p>
+                  <p>
+                  Clicking a passage from the results {enableGraph ? 'displays the text-similarities' 
+                  : comparison ? 'displays the textual relations' 
+                  : 'opens the detailed view page'} for the selected passage.
+                  </p>
+                  <button
+                    type="button"
+                    popovertarget="filter-info-popover"
+                    popovertargetaction="hide"
+                    aria-label="Close"
+                    class="inline-flex items-center font-semibold mt-4 cursor-pointer rounded-md bg-brand-600/90 px-4 py-2 text-lg text-white hover:bg-brand-500"
+                  >
+                    Close <X></X>
+                  </button>
+                </div>
+      </div>
+     
+       
       <section aria-label="Search in the text of all passages" class="px-3 py-2 border border-neutral-300 rounded m-2 bg-white">
           <h3 class="text-base text-brand-800 px-2 py-1 font-semibold ">Search in texts</h3>
           <div bind:this={searchbox} id="searchbox" data-hit-base-path="/text-comparisons" ></div>
       </section>
-      <section  id="refinements-section">
-        <div class="px-3 py-2 border border-neutral-300 rounded m-2 bg-white">
-          <h3 class="text-base text-brand-800 px-2 py-1 font-semibold ">Search for authors</h3>
-          <div bind:this={refinementsAuthors} id="refinementsAuthors"></div>
-        </div>
+      <section  id="refinements-section" class="space-y-3">
+      <FilterPanel title="Authors">
+        <div bind:this={refinementsAuthors}></div>
+      </FilterPanel>
+        <FilterPanel title="Works">
+        <div bind:this={refinementsWorks}></div>
+      </FilterPanel>
           
-          <div class="px-3 py-2 border border-neutral-300 rounded m-2 bg-white">
-          <h3 class="text-base text-brand-800 px-2 py-1 font-semibold ">Search for works</h3>
-          <div bind:this={refinementsWorks} id="refinementsWorks" ></div>
-        </div>
       </section>
       <section>
         <h3 class="text-lg font-bold text-brand-800 text-center pt-2 font-mono text-shadow-brand-200 text-shadow-sm" bind:this={statsContainer}></h3>
         <div bind:this={hits} id="hits" class="px-4 overflow-y-auto"></div>
       </section>
+      </div>
     </aside>

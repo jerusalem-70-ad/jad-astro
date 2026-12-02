@@ -4,14 +4,14 @@
   import FilterPanel from "@/components/search/filter-panel.svelte";
 
 
-  export let title: string = "Year range";
+  export let title: string = "";
   export let min: number = 70;
   export let max: number = 1600;
 
   let from: number | null = null; // what the user is typing
   let to: number | null = null;
 
-  let help: string =""
+  export let help: string =""
 
   // An empty number input can be null OR undefined, so normalise it
   const asNumber = (v: unknown) =>

@@ -8,8 +8,16 @@ export interface ListFilterConfig {
   modes: FilterMode[]; // which buttons to show; [] = none for operator AND/OR and exlude NOT
   searchable?: boolean; // default true
 }
-
+// config for the 'simple' filters (not date-range or conectedness)
 export const LIST_FILTERS: ListFilterConfig[] = [
+  {
+    key: "status",
+    facet: "status",
+    title: "Status",
+    searchable: false,
+    modes: [],
+    help: "Shows the status of the entry",
+  },
   {
     key: "authors",
     facet: "work.author.name",
@@ -65,13 +73,5 @@ export const LIST_FILTERS: ListFilterConfig[] = [
     facet: "biblical_ref_lvl0",
     help: "References to Biblical texts detected in the passages.",
     modes: ["OR", "AND", "NOT"],
-  },
-  {
-    key: "status",
-    facet: "status",
-    title: "Status",
-    searchable: false,
-    modes: [],
-    help: "Shows the status of the entry",
   },
 ];

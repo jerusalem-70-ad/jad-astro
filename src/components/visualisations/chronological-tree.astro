@@ -18,6 +18,7 @@ const { transmissionGraph, height = 500} = Astro.props;
  <div
   id="chronological-tree"
   style={`height: ${height}px; width: 100%;`}
+  class="cursor-zoom-in"
   data-graph={JSON.stringify(transmissionGraph.graph)}
 ></div>
 </div>
