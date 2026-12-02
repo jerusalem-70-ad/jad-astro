@@ -1,6 +1,6 @@
 <script lang="ts">
   import EChart from "@/components/visualisations/bibl-refs/chart-wrapper.svelte";
-  import { buildPoints } from "@/components/visualisations/bibl-refs/plot-data.ts";
+  import { buildPoints, type HeatmapPoint } from "@/components/visualisations/bibl-refs/plot-data.ts";
   import type { PassageForBiblRefs } from "@/types/index";
   import {
     extractBookAbbreviation,
@@ -80,6 +80,11 @@
     buildPoints(passagesForBibleRefs, selectedBook, selectedChapter,
       (p: PassageForBiblRefs) => p.cluster?.[0])
   );
+ // count unique passages from the points (points are citations two cit can come from the same passage)
+  function countFilteredPassages(points: HeatmapPoint[]): number {
+    return new Set(points.map(p => p.jad_id)).size
+  }
+
 
   // ─────────────────────────────────────────────
   // GROUP 4: option builder (shared by both charts)
@@ -97,7 +102,7 @@
   // `title`, `yAxis`, `extraLine`: the three things that differ between the charts
   function makeOption(
     points: any[],
-    { title, yAxis, extraLine }: { title: string; yAxis: object; extraLine: (d: any) => string }
+    { title, subtitle, yAxis, extraLine }: { title: string; subtitle: string, yAxis: object; extraLine: (d: any) => string }
   ) {
     // these depend on the points, so they live HERE, not at the top of the file
     const genreCounts = new Map<string, number>();
@@ -113,7 +118,9 @@
     const xMax = xs.length ? Math.ceil(Math.max(...xs)) : 1;
 
     return {
-      title: { text: title, left: "center", textStyle: { fontSize: 20, color: "#581908" } },
+      title: { top:0, text: title, left: "center", textStyle: { fontSize: 20, color: "#581908" }, 
+        subtext: subtitle, subtextStyle: { fontSize: 17, color: "#581908" }, 
+      },      
       tooltip: {
         formatter: (params: any) => {
           const d = params.data;
@@ -165,7 +172,8 @@
 
   const dateOption = $derived(
     makeOption(datePoints, {
-      title: `${datePoints.length} passages: ${selectedBook} ${selectedChapter} (by date)`,
+      title: `${selectedBook} ${selectedChapter}`,
+      subtitle:  `${datePoints.length} citations in ${countFilteredPassages(datePoints)} passages`,
       yAxis: { type: "value", name: "Year", interval: 100, min: yMin, max: yMax },
       extraLine: (d) => `Date: ${d.notBefore}–${d.notAfter}`,
     })
@@ -173,7 +181,8 @@
 
   const clusterOption = $derived(
     makeOption(clusterPoints, {
-      title: `${clusterPoints.length} passages: ${selectedBook} ${selectedChapter} (by cluster)`,
+      title: `${selectedBook} ${selectedChapter}: ${clusterPoints.length} citations in ${countFilteredPassages(clusterPoints)} passages`,
+      subtitle: "",
       yAxis: { type: "category", name: "Cluster", data: clusters,  axisLabel: { interval: 0 },   // 0 = show EVERY label, 1 = every second, ...
       axisTick: { interval: 0 },    // optional: a tick for every category
       splitLine: { show: true, interval: 0 }, // optional: a grid line for every category

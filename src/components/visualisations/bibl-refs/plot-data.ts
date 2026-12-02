@@ -7,13 +7,25 @@ import {
 import type { PassageForBiblRefs } from "@/types/index";
 
 type YValue = string | number | undefined;
+
+export interface HeatmapPoint {
+  value: [verse: number, y: YValue]; // [x, y] as ECharts expects
+  jad_id: PassageForBiblRefs["jad_id"];
+  verse: string;
+  count: number;
+  title: PassageForBiblRefs["workTitle"];
+  notBefore: PassageForBiblRefs["date"][number]["notBefore"];
+  notAfter: PassageForBiblRefs["date"][number]["notAfter"];
+  genre: PassageForBiblRefs["genre"];
+  cluster: NonNullable<PassageForBiblRefs["cluster"]>[number] | undefined;
+}
 // getY(passage) => the y value for this passage (a year, or a cluster string)
 export function buildPoints(
   passages: PassageForBiblRefs[],
   book: string,
   chapter: number,
   getY: (p: PassageForBiblRefs) => YValue,
-) {
+): HeatmapPoint[] {
   const grouped = new Map();
 
   for (const p of passages) {
