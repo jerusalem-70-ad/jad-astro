@@ -1,50 +1,170 @@
-//shared ts for preparing data for the bibl refs scatter charts, one with
-// date on the y, the other with clusters (change the getY)
+// Data preparation for the bibl-refs scatter charts.
+//  1) prepareStaticData(): things that never change (computed ONCE)
+//  2) buildPoints():       the points for ONE chart, depending on the selection
 import {
   extractBookAbbreviation,
   parseChapterVerse,
+  NOVA_VULGATA_ORDER,
 } from "@/lib/search/utils.js";
 import type { PassageForBiblRefs } from "@/types/index";
 
-type YValue = string | number | undefined;
+export type YValue = string | number | undefined;
+
+// "book"    -> x = books,    nothing selected
+// "chapter" -> x = chapters, a book is selected
+// "verse"   -> x = verses,   a book AND a chapter are selected
+export type Level = "book" | "chapter" | "verse";
 
 export interface HeatmapPoint {
-  value: [verse: number, y: YValue]; // [x, y] as ECharts expects
+  value: [x: string | number, y: YValue]; // [x, y] as ECharts expects
   jad_id: PassageForBiblRefs["jad_id"];
-  verse: string;
-  count: number;
+  label: string; // text for the tooltip, e.g. "Lk. 19,41-44"
+  count: number; // how many citations this dot stands for
   title: PassageForBiblRefs["workTitle"];
   notBefore: PassageForBiblRefs["date"][number]["notBefore"];
   notAfter: PassageForBiblRefs["date"][number]["notAfter"];
   genre: PassageForBiblRefs["genre"];
   cluster: NonNullable<PassageForBiblRefs["cluster"]>[number] | undefined;
 }
+
+export function getLevel(book: string, chapter: number | ""): Level {
+  if (!book) return "book";
+  if (chapter === "") return "chapter";
+  return "verse";
+}
+
+// ─────────────────────────────────────────────
+// 1) static data
+// ─────────────────────────────────────────────
+export const PALETTE = [
+  "#4e79a7",
+  "#f28e2b",
+  "#e15759",
+  "#76b7b2",
+  "#59a14f",
+  "#edc948",
+  "#b07aa1",
+  "#ff9da7",
+  "#9c755f",
+  "#17becf",
+];
+export const MINOR_COLOR = "#bdbdbd";
+
+export function prepareStaticData(passages: PassageForBiblRefs[]) {
+  // book -> set of chapters that occur
+  const booksMap = new Map<string, Set<number>>();
+  for (const p of passages) {
+    for (const ref of p.biblRefs) {
+      const book = extractBookAbbreviation(ref);
+      if (!book) continue;
+      const { chapter } = parseChapterVerse(ref, book);
+      if (chapter === null) continue;
+      if (!booksMap.has(book)) booksMap.set(book, new Set());
+      booksMap.get(book)!.add(chapter);
+    }
+  }
+
+  const rank = (book: string): number =>
+    NOVA_VULGATA_ORDER[book as keyof typeof NOVA_VULGATA_ORDER] ??
+    Number.MAX_SAFE_INTEGER;
+  const books = [...booksMap.keys()].sort(
+    (a, b) => rank(a) - rank(b) || a.localeCompare(b),
+  );
+
+  // one random year per work + the set of genres
+  const yearByWork = new Map<string, number>();
+  const genres = new Set<string>();
+  for (const p of passages) {
+    const { notBefore, notAfter } = p.date[0];
+    yearByWork.set(
+      p.jad_id,
+      Math.round(notBefore + Math.random() * (notAfter - notBefore)),
+    );
+    if (p.genre !== "minorGenre") genres.add(p.genre);
+  }
+  const genreList = [...genres].sort((a, b) => a.localeCompare(b));
+  const colorByGenre = new Map(genreList.map((g, i) => [g, PALETTE[i]]));
+
+  // fixed y-axis range for the date chart
+  const allYears = passages.flatMap((p) =>
+    p.date.flatMap((d) => [d.notBefore, d.notAfter]),
+  );
+  const yMin = Math.floor(Math.min(...allYears) / 100) * 100;
+  const yMax = Math.ceil(Math.max(...allYears) / 100) * 100;
+
+  // fixed category list for the cluster chart
+  const clusters = [
+    ...new Set(passages.map((p) => p.cluster?.[0]).filter(Boolean) as string[]),
+  ].sort((a, b) => a.localeCompare(b));
+
+  return {
+    booksMap,
+    books,
+    yearByWork,
+    genreList,
+    colorByGenre,
+    yMin,
+    yMax,
+    clusters,
+  };
+}
+
+export type StaticData = ReturnType<typeof prepareStaticData>;
+
+// ─────────────────────────────────────────────
+// 2) points: ONE function for all three levels
+// ─────────────────────────────────────────────
 // getY(passage) => the y value for this passage (a year, or a cluster string)
 export function buildPoints(
   passages: PassageForBiblRefs[],
+  level: Level,
   book: string,
-  chapter: number,
+  chapter: number | "",
   getY: (p: PassageForBiblRefs) => YValue,
 ): HeatmapPoint[] {
-  const grouped = new Map();
+  const grouped = new Map<string, HeatmapPoint>();
 
   for (const p of passages) {
     const y = getY(p);
-    for (const ref of p.biblRefs) {
-      if (extractBookAbbreviation(ref) !== book) continue;
-      const { chapter: ch, verse } = parseChapterVerse(ref, book);
-      if (ch !== chapter || !verse) continue;
 
-      const verseNum = parseInt(verse.split("-")[0]);
-      const key = `${p.jad_id}|${verseNum}`;
+    for (const ref of p.biblRefs) {
+      const refBook = extractBookAbbreviation(ref);
+      if (!refBook) continue;
+      // chapter & verse level only look at the selected book
+      if (level !== "book" && refBook !== book) continue;
+
+      // work out x (the dot's horizontal position) and a label for the tooltip
+      let x: string | number;
+      let label: string;
+
+      if (level === "book") {
+        x = refBook;
+        label = refBook;
+      } else {
+        const { chapter: ch, verse } = parseChapterVerse(ref, refBook);
+        if (ch === null) continue;
+
+        if (level === "chapter") {
+          x = ch;
+          label = `${refBook} ${ch}`;
+        } else {
+          // verse level: only the selected chapter, and the ref must have a verse
+          if (ch !== chapter || !verse) continue;
+          x = parseInt(verse.split("-")[0]); // "41-44" -> 41
+          label = `${refBook} ${ch},${verse}`;
+        }
+      }
+
+      // one dot per work per x position; more citations -> bigger dot
+      const key = `${p.jad_id}|${x}`;
       const entry = grouped.get(key);
       if (entry) {
         entry.count += 1;
       } else {
         grouped.set(key, {
-          value: [verseNum, y],
+          value: [x, y],
           jad_id: p.jad_id,
-          verse,
+          label,
           count: 1,
           title: p.workTitle,
           notBefore: p.date[0].notBefore,
@@ -56,4 +176,12 @@ export function buildPoints(
     }
   }
   return [...grouped.values()];
+}
+
+// numbers for the subtitle. points are grouped, so add up `count`
+export function summarize(points: HeatmapPoint[]) {
+  return {
+    citations: points.reduce((sum, pt) => sum + pt.count, 0),
+    passages: new Set(points.map((pt) => pt.jad_id)).size,
+  };
 }

@@ -1,12 +1,10 @@
 ---
-import BibleRefsExplorer from "@/components/visualisations/bibl-refs/bibl-ref-explorer.svelte"
-import passagesForBibleRefs from "@/content/data/passagesForBiblRefs.json"
 import PageLayout from "@/layouts/page-layout.astro";
 import CheckItem from "@/components/ui/check-list-item.astro"
 import About from "@/components/ui/chart-about.astro"
 import Article from '@/components/article.astro';
-
-
+import ChartContainer from "@/components/visualisations/bibl-refs/bibl-ref-container.svelte"
+import passagesForBibleRefs from "@/content/data/passagesForBiblRefs.json"
 ---
  <PageLayout title="Biblical Refs Scatter Charts">
     <Article wide={true} mainTitle="Biblical References Scatter Charts">
@@ -55,8 +53,7 @@ import Article from '@/components/article.astro';
             <CheckItem>Use the mouse wheel to zoom.</CheckItem>
         </ul>
      </About>
-     
-      <BibleRefsExplorer client:load {passagesForBibleRefs}/>
-    </div>
+     <ChartContainer client:load {passagesForBibleRefs}/>
+      </div>
 </Article>
 </PageLayout>
