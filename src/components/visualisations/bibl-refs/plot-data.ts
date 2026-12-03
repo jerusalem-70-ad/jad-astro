@@ -1,4 +1,9 @@
 // Data preparation for the bibl-refs scatter charts.
+// use biblicalRefsForCharts.json -> scatter chart on 3 level
+// 1. showing refs from the whole bible (x axis are books),
+// 2. refs from a selected book (x axis are chapters)
+// 3. refs from a selected chapter (x axis are verses)
+// levels are controled by a selected in the container.svelte
 //  1) prepareStaticData(): things that never change (computed ONCE)
 //  2) buildPoints():       the points for ONE chart, depending on the selection
 import {
@@ -24,7 +29,7 @@ export interface HeatmapPoint {
   notBefore: PassageForBiblRefs["date"][number]["notBefore"];
   notAfter: PassageForBiblRefs["date"][number]["notAfter"];
   genre: PassageForBiblRefs["genre"];
-  cluster: NonNullable<PassageForBiblRefs["cluster"]>[number] | undefined;
+  cluster: string | undefined;
 }
 
 export function getLevel(book: string, chapter: number | ""): Level {
@@ -36,6 +41,7 @@ export function getLevel(book: string, chapter: number | ""): Level {
 // ─────────────────────────────────────────────
 // 1) static data
 // ─────────────────────────────────────────────
+// palette for the genres of passages in the charts legend
 export const PALETTE = [
   "#4e79a7",
   "#f28e2b",
@@ -63,7 +69,7 @@ export function prepareStaticData(passages: PassageForBiblRefs[]) {
       booksMap.get(book)!.add(chapter);
     }
   }
-
+  // books in the x axsi must be order by the bible
   const rank = (book: string): number =>
     NOVA_VULGATA_ORDER[book as keyof typeof NOVA_VULGATA_ORDER] ??
     Number.MAX_SAFE_INTEGER;
@@ -71,20 +77,26 @@ export function prepareStaticData(passages: PassageForBiblRefs[]) {
     (a, b) => rank(a) - rank(b) || a.localeCompare(b),
   );
 
+  // the y axis is years based on the work dates
   // one random year per work + the set of genres
   const yearByWork = new Map<string, number>();
-  const genres = new Set<string>();
+  const genreCounts = new Map<string, number>(); // genre -> number of passages
+
   for (const p of passages) {
     const { notBefore, notAfter } = p.date[0];
     yearByWork.set(
       p.jad_id,
       Math.round(notBefore + Math.random() * (notAfter - notBefore)),
     );
-    if (p.genre !== "minorGenre") genres.add(p.genre);
+    genreCounts.set(p.genre, (genreCounts.get(p.genre) ?? 0) + 1);
   }
-  const genreList = [...genres].sort((a, b) => a.localeCompare(b));
-  const colorByGenre = new Map(genreList.map((g, i) => [g, PALETTE[i]]));
+  const genreList = [...genreCounts] // Map -> [["letter", 120], ["sermon", 80], ...]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])) // most frequent first; ties alphabetical
+    .slice(0, PALETTE.length) // keep the top 10 (one per colour)
+    .map(([genre]) => genre) // [genre, count] -> genre
+    .sort((a, b) => a.localeCompare(b)); // legend alphabetical
 
+  const colorByGenre = new Map(genreList.map((g, i) => [g, PALETTE[i]]));
   // fixed y-axis range for the date chart
   const allYears = passages.flatMap((p) =>
     p.date.flatMap((d) => [d.notBefore, d.notAfter]),
@@ -92,10 +104,18 @@ export function prepareStaticData(passages: PassageForBiblRefs[]) {
   const yMin = Math.floor(Math.min(...allYears) / 100) * 100;
   const yMax = Math.ceil(Math.max(...allYears) / 100) * 100;
 
-  // fixed category list for the cluster chart
-  const clusters = [
-    ...new Set(passages.map((p) => p.cluster?.[0]).filter(Boolean) as string[]),
-  ].sort((a, b) => a.localeCompare(b));
+  // fixed category list for the cluster chart, order by dateFrom
+  const clusterMap = new Map<string, number>();
+  for (const p of passages) {
+    const c = p.cluster?.[0];
+    if (!c) continue;
+    if (!clusterMap.has(c.value)) {
+      clusterMap.set(c.value, Number(c.dateFrom) || Infinity);
+    }
+  }
+  const clusters = [...clusterMap]
+    .sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))
+    .map(([value]) => value);
 
   return {
     booksMap,
@@ -133,7 +153,7 @@ export function buildPoints(
       // chapter & verse level only look at the selected book
       if (level !== "book" && refBook !== book) continue;
 
-      // work out x (the dot's horizontal position) and a label for the tooltip
+      // values for x axis and a label for the tooltip
       let x: string | number;
       let label: string;
 
@@ -170,7 +190,7 @@ export function buildPoints(
           notBefore: p.date[0].notBefore,
           notAfter: p.date[0].notAfter,
           genre: p.genre,
-          cluster: p.cluster?.[0],
+          cluster: p.cluster?.[0]?.value,
         });
       }
     }

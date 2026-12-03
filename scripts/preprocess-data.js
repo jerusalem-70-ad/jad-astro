@@ -937,16 +937,8 @@ writeJson("passagesForBiblComm", passagesForBiblComm);
 
 // slim version of passages for the biblical refs graph (biblical-refs.svelte)
 // need passage jad_id (for link), work title + author, bible_refs, date
+// genre, cluster (cluster need date to order chronoligically)
 
-const genreMap = new Map(); // Map to store genre with value = how many passages has it
-// we take only the 10 top frequent genres for legend in the visualisation
-for (const p of passagesPlusWorks) {
-  genreMap.set(p.work[0].genre, (genreMap.get(p.work[0].genre) ?? 0) + 1);
-}
-
-const top10genres = [...genreMap.entries()]
-  .sort((a, b) => b[1] - a[1])
-  .slice(0, 10);
 const passagesForBiblRefs = passagesPlusWorks
   .filter((p) => p.biblical_references.length && p.work[0].date.length)
   .map((p) => {
@@ -959,16 +951,19 @@ const passagesForBiblRefs = passagesPlusWorks
         notAfter: d.not_after,
       };
     });
-    const genre = top10genres.some((genre) => genre[0] === p.work[0].genre)
-      ? p.work[0].genre
-      : "minorGenre";
+    const cluster = clusters
+      .filter((cl) => cl.name === p.part_of_cluster?.[0]?.value)
+      .map((c) => {
+        return { value: c.name, dateFrom: c.from };
+      });
+
     return {
       jad_id: p.jad_id,
       workTitle: workAut,
       date: date,
       biblRefs: p.bibl_refs.map((ref) => ref.value),
-      genre: genre,
-      cluster: p.part_of_cluster.map((c) => c.value),
+      genre: p.work[0].genre,
+      cluster: cluster,
     };
   });
 writeJson("passagesForBiblRefs", passagesForBiblRefs);

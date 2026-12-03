@@ -1,5 +1,4 @@
-// ECharts option builders shared by all three levels.
-// Pure functions: everything they need comes in as arguments.
+// ECharts option builders shared by all three levels of the scatter chart.
 import {
   MINOR_COLOR,
   type HeatmapPoint,
@@ -32,6 +31,7 @@ export function makeYAxis(mode: Mode, s: StaticData) {
       interval: 100,
       min: s.yMin,
       max: s.yMax,
+      axisLabel: { formatter: (v: number) => String(v) }, // 1500 not 1,500
     };
   }
   return {

@@ -35,7 +35,7 @@
     const getY =
       mode === "date"
         ? (p: PassageForBiblRefs) => S.yearByWork.get(p.jad_id)
-        : (p: PassageForBiblRefs) => p.cluster?.[0];
+        : (p: PassageForBiblRefs) => p.cluster?.[0]?.value;
 
     const points = buildPoints(passagesForBibleRefs, level, selectedBook, selectedChapter, getY);
     const { citations, passages } = summarize(points);
