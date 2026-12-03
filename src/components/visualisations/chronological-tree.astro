@@ -2,7 +2,7 @@
 // use in passage detail view page to show related passages in a graph 
 // use echart library
 // x axis is time, nodes are passages, edges are connections (ancestors and children).
-// a bit complicated way to spread the nodes on the y axis (no data - partly random partly in groups so they dont overlap)
+// a bit complicated way to spread the nodes on the y axis (no data - group so they dont overlap)
 import type { TransmissionGraph } from "@/types";
 
 export interface Props {
@@ -33,14 +33,14 @@ const { transmissionGraph, height = 500} = Astro.props;
   links: GraphLink[];
 }
 
-  document.addEventListener("astro:page-load", () => {
-    const config = {
-      showLegend: true,
-      enableNavigation: true,
-    };
+ document.addEventListener("astro:page-load", () => {
+  const chartElement = document.getElementById("chronological-tree");
+  if (!chartElement) return;
 
-    const chartElement = document.getElementById("chronological-tree");
-    if (!chartElement) return;
+  let chart: echarts.ECharts | undefined;
+
+  function initChart() {
+    if (!chartElement) return
     const graphData: GraphData = JSON.parse(chartElement.dataset.graph ?? '{}');
     if (!graphData || !graphData.nodes || graphData.nodes.length === 0) {
       console.error("No graph data available for chronological tree.");
@@ -54,35 +54,51 @@ const filteredNodes = graphData.nodes.filter(
   (node) => node.depth === 0
 );
 
-// Step 2: group by year (x)
-const groups = new Map<number, GraphNode[]>();;
+// helper: one place that computes the x value 
+const getX = (n: GraphNode) =>
+  n.dateNotBefore && n.dateNotAfter ? (n.dateNotBefore + n.dateNotAfter) / 2 : 0;
 
-filteredNodes.forEach((node) => {
-  const x = (node.dateNotBefore && node.dateNotAfter ? node.dateNotBefore + node.dateNotAfter : 0) / 2 || 0;
-  let group = groups.get(x);
-  if (!group) {
-    group = [];
-    groups.set(x, group);
+// measure real text width in pixels
+const ctx = document.createElement("canvas").getContext("2d")!;
+if (ctx) 
+ctx.font = "12px sans-serif"; // same size as label fontSize
+
+const GRID_SIDE = 140;        // left/right margin of the plot area (see grid below)
+const LABEL_GAP_PX = 12;     // minimum space between two labels
+
+const xs = filteredNodes.map(getX);
+const xMin = Math.floor(Math.min(...xs) / 50) * 50; // same rounding as axis
+const xMax = Math.ceil(Math.max(...xs) / 50) * 50;
+const plotWidthPx = chartElement.clientWidth - GRID_SIDE * 2;
+const pxPerYear = plotWidthPx / (xMax - xMin || 1);
+
+// sort by date, then place each node in the first free lane
+const sorted = [...filteredNodes].sort((a, b) => getX(a) - getX(b));
+const laneRightEdges: number[] = []; // laneRightEdges[0] = right edge (px) of the last label in lane 0
+
+sorted.forEach((node) => {
+  const centerPx = (getX(node) - xMin) * pxPerYear;
+  const halfWidth = Math.max(ctx.measureText(String(node.name)).width, 20) / 2;
+  const left = centerPx - halfWidth;
+  const right = centerPx + halfWidth;
+
+  let lane = laneRightEdges.findIndex((edge) => edge + LABEL_GAP_PX <= left);
+  if (lane === -1) {
+    lane = laneRightEdges.length;
+    laneRightEdges.push(right);
+  } else {
+    laneRightEdges[lane] = right;
   }
-  group.push(node);
+  node.y = lane;
 });
 
-// Step 3: assign y positions
-groups.forEach((groupNodes) => {
-  const spacing = 10 / (groupNodes.length + 1);
-
-  groupNodes.forEach((node, i) => {
-    node.y = (i + 1) * spacing;
-  });
-});
-
-// Step 4: flatten groups back into array
-const positionedNodes = Array.from(groups.values()).flat();
+const laneCount = laneRightEdges.length;
+const positionedNodes = sorted;
 
 // Step 5: map to ECharts format
 const nodes = positionedNodes.map((node) => ({
   ...node,
-        value: [ (node.dateNotBefore && node.dateNotAfter ? node.dateNotBefore + node.dateNotAfter : 0) / 2 , node.x],
+  value: [getX(node), node.y],
         symbolSize: node.nodeType === "current" ? 30 : 18,
         itemStyle: {
           color:
@@ -164,12 +180,8 @@ const nodes = positionedNodes.map((node) => ({
         },
         splitNumber: 10, // Suggest around 10 major ticks
       },
-      yAxis: {
-        type: "value",
-        name: "(random)",
-        show: false,
-        max: 10,
-      },
+     grid: { left: GRID_SIDE, right: GRID_SIDE, bottom: 60 },
+yAxis: { type: "value", show: false, min: -0.5, max: laneCount - 0.5 },
       dataZoom: [
         {
           type: "slider",
@@ -188,6 +200,7 @@ const nodes = positionedNodes.map((node) => ({
       series: [
         {
           type: "graph",
+          draggable: true,
           layout: "none",
           roam: true,
           coordinateSystem: "cartesian2d",
@@ -238,13 +251,11 @@ const nodes = positionedNodes.map((node) => ({
       },
     };
 
-    const chart = echarts.init(chartElement);
+     chart = echarts.init(chartElement!);
     chart.setOption(option);
 
-    window.addEventListener("resize", () => chart.resize());
-
     // Add click handler for nodes
-    if (config.enableNavigation !== false) {
+    
       chart.on("click", function (params) {
         if (params.dataType === "node") {
           const node = params.data as GraphNode;
@@ -254,8 +265,38 @@ const nodes = positionedNodes.map((node) => ({
           );
         }
       });
+
     }
-  });
+    
+  const dialog = chartElement.closest("dialog");
+
+  if (dialog) {
+    // open buttons
+    document
+      .querySelectorAll(`[data-dialog-open="${dialog.id}"]`)
+      .forEach((btn) =>
+        btn.addEventListener("click", () => {
+          dialog.showModal();            // dialog is visible right after this line
+          if (!chart) initChart();       // so the width is known now
+          else chart.resize();
+        })
+      );
+
+    // close button
+    dialog
+      .querySelector("[data-dialog-close]")
+      ?.addEventListener("click", () => dialog.close());
+
+    // click on the dark backdrop closes it
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  } else {
+    initChart();
+  }
+
+  window.addEventListener("resize", () => chart?.resize());
+});
 </script>
 
 <style>

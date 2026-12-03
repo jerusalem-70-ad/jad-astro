@@ -363,7 +363,7 @@ const steps = [1, 2, 3];
 <dd class="pl-5 p-2 grid gap-1 justify-items-start">
   {
     usedBy.length > 0 ? (
-      <ul class="list-disc list-inside" id="usedByList">
+      <ul class="list-disc list-inside text-brand-900 font-light text-sm" id="usedByList">
         {usedBy.slice(0, 4).map((passage) => (
           <li>
             {passage.author ? (
@@ -427,23 +427,44 @@ const steps = [1, 2, 3];
           >
             Transmission:
           </dt>
-          <dd class="hidden sm:block pl-5 p-2 bg-brand-50">
-            {passage.transmission_graph && (
-              <div class="grid gap-2">
-                <details>
-                <summary class="cursor-pointer p-2 font-semibold  bg-brand-800/90 hover:bg-brand-700 text-brand-50 w-60 rounded-md">Transmission graph</summary>
-                <div>
-                    <ChronologicalTree
-                        transmissionGraph={passage.transmission_graph}/>
-                </div></details>
-                 <NavLink href={`/tools/text-comparisons/${passage.jad_id}`} class="p-2 font-semibold bg-brand-400 hover:bg-brand-700 text-brand-50 border border-brand-600 rounded-md cursor-pointer justify-self-start">
-                  Compare texts
-                </NavLink>
-              </div>
-              ) 
-            }
-      
-          </dd>
+         <dd class="hidden sm:block pl-5 p-2 bg-brand-50">
+  {passage.transmission_graph && (
+    <div class="flex gap-2">
+      <button
+        type="button"
+        data-dialog-open="transmission-dialog"
+        aria-haspopup="dialog"
+        class="cursor-pointer p-2 font-semibold bg-brand-800/90 hover:bg-brand-700 text-brand-50 w-60 rounded-md"
+      >
+        Transmission graph
+      </button>
+
+      <dialog
+        id="transmission-dialog"
+        aria-labelledby="transmission-dialog-title"
+        class="m-auto w-[90vw] max-w-7xl mt-10 p-0 rounded-md border border-brand-600 bg-white backdrop:bg-black/50"
+      >
+        <div class="p-4">
+          <div class="flex items-center justify-between mb-2">
+            <h2 id="transmission-dialog-title" class="font-semibold">Transmission graph</h2>
+            <button
+              type="button"
+              data-dialog-close
+              class="px-3 py-1 rounded-md bg-brand-800/90 hover:bg-brand-700 text-brand-50"
+            >
+              Close
+            </button>
+          </div>
+          <ChronologicalTree transmissionGraph={passage.transmission_graph} height={600} />
+        </div>
+      </dialog>
+
+      <NavLink href={`/tools/text-comparisons/${passage.jad_id}`} class="cursor-pointer w-60 rounded-md text-center p-2 font-semibold bg-brand-800/90 hover:bg-brand-700 text-brand-50">
+        Compare texts
+      </NavLink>
+    </div>
+  )}
+</dd>
           )
           : ''}
           </dl>
