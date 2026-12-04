@@ -1,8 +1,11 @@
-import { writable } from "svelte/store";
-
 export type FilterOperator = "AND" | "OR";
 
-// The fields that can have an operator / exclude flag
+// What the user can pick in the UI. NOT is not an operator in the store:
+// it is saved as a separate "excludes" flag (see Filters.excludes).
+export type FilterMode = FilterOperator | "NOT";
+
+// The list fields that can have an operator / exclude flag.
+// (rec_id is a list too, but has no operator, so it is not in here.)
 export type OperatorKey =
   | "authors"
   | "works"
@@ -17,7 +20,13 @@ export type OperatorKey =
   | "status"
   | "clusters";
 
+export interface DateRange {
+  from: number | null; // null = no lower limit
+  to: number | null; // null = no upper limit
+}
+
 export interface Filters {
+  // list filters: the selected values
   authors: string[];
   works: string[];
   genres: string[];
@@ -32,19 +41,18 @@ export interface Filters {
   connectedness: string[];
   status: string[];
 
+  // other filters
   query: string;
+  dateRange: DateRange;
 
+  // OR / AND for each list field
   operators: Record<OperatorKey, FilterOperator>;
 
-  // true = field to have only operator "NOT"
+  // true = exclude passages matching the selected values (the "NOT" button)
   excludes: Record<OperatorKey, boolean>;
 }
+
+// Every key of Filters whose value is a string[] (authors, works, rec_id, ...)
 export type ListKey = {
   [K in keyof Filters]: Filters[K] extends string[] ? K : never;
 }[keyof Filters];
-
-import type { Graph } from "@/types/index";
-
-export const selectedJadId = writable<string | null>(null);
-export const filteredIds = writable<Set<string>>(new Set());
-export const dataPassagesGraph = writable<Graph>({ nodes: [], links: [] });

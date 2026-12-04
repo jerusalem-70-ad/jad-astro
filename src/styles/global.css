@@ -73,6 +73,10 @@ dialog {
 dialog::backdrop {
   background-color: rgba(0, 0, 0, 0.5); /* optional: dark overlay */
 }
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
 /******************************************/
 /********* css for TABULATOR.js ***********/
 /********************************************/

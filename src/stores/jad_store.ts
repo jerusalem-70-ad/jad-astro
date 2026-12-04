@@ -1,8 +1,15 @@
 import { writable } from "svelte/store";
-import type { Filters, OperatorKey } from "@/types/store";
-
+import type {
+  Filters,
+  ListKey,
+  OperatorKey,
+  FilterMode,
+  DateRange,
+} from "@/types/store";
 import type { GraphNode, GraphLink } from "@/types/index";
 
+// ---------- Other stores ----------
+// for selecting node and visualisation of connected one in the graph
 export const selectedJadId = writable<string | null>(null);
 export const filteredIds = writable<Set<string>>(new Set());
 export const dataPassagesGraph = writable<{
@@ -13,6 +20,10 @@ export const dataPassagesGraph = writable<{
   links: [],
 });
 
+// In dashboard we show only one visualization in the center, the others as cards on the right
+export const selectedViz = writable<string>("timeline");
+
+// ---------- Filters ----------
 export const defaultFilters: Filters = {
   authors: [],
   works: [],
@@ -28,6 +39,7 @@ export const defaultFilters: Filters = {
   status: [],
   connectedness: [],
   query: "",
+  dateRange: { from: null, to: null },
   operators: {
     authors: "OR",
     works: "OR",
@@ -60,13 +72,46 @@ export const defaultFilters: Filters = {
 
 export const filters = writable<Filters>(structuredClone(defaultFilters));
 
-// Helper so components don't have to touch the store shape directly
-export function setExclude(key: OperatorKey, value: boolean) {
+// ---------- Actions ----------
+// Components call these instead of calling filters.update() themselves,
+// so only this file needs to know what the store looks like inside.
+
+/** Add the value if it is not selected, remove it if it is. */
+export function toggleValue(field: ListKey, value: string) {
   filters.update((f) => ({
     ...f,
-    excludes: { ...f.excludes, [key]: value },
+    [field]: f[field].includes(value)
+      ? f[field].filter((v) => v !== value)
+      : [...f[field], value].sort(),
   }));
 }
 
-//in dashboard we show only one visualization in the center, the other as cards on the right
-export const selectedViz = writable<string>("timeline");
+/** Replace all values of a field (used by filter-id). An empty array removes the filter. */
+export function setValues(field: ListKey, values: string[]) {
+  filters.update((f) => ({ ...f, [field]: values }));
+}
+
+/** OR / AND set the operator and switch NOT off. NOT toggles exclusion on and off. */
+export function setMode(field: OperatorKey, mode: FilterMode) {
+  filters.update((f) => {
+    if (mode === "NOT") {
+      return {
+        ...f,
+        excludes: { ...f.excludes, [field]: !f.excludes[field] },
+      };
+    }
+    return {
+      ...f,
+      operators: { ...f.operators, [field]: mode },
+      excludes: { ...f.excludes, [field]: false },
+    };
+  });
+}
+
+export function setDateRange(range: DateRange) {
+  filters.update((f) => ({ ...f, dateRange: range }));
+}
+
+export function resetFilters() {
+  filters.set(structuredClone(defaultFilters));
+}

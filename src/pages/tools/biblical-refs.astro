@@ -1,12 +1,10 @@
 ---
-import BibleRefsExplorer from "@/components/visualisations/bibl-refs/bibl-ref-explorer.svelte"
-import passagesForBibleRefs from "@/content/data/passagesForBiblRefs.json"
 import PageLayout from "@/layouts/page-layout.astro";
 import CheckItem from "@/components/ui/check-list-item.astro"
 import About from "@/components/ui/chart-about.astro"
 import Article from '@/components/article.astro';
-
-
+import ChartContainer from "@/components/visualisations/bibl-refs/bibl-ref-container.svelte"
+import passagesForBibleRefs from "@/content/data/passagesForBiblRefs.json"
 ---
  <PageLayout title="Biblical Refs Scatter Charts">
     <Article wide={true} mainTitle="Biblical References Scatter Charts">
@@ -17,18 +15,24 @@ import Article from '@/components/article.astro';
         <ul slot="about" class="px-5 py-2 list-inside  list-disc space-y-1">
                 <li>
                     Biblical references (citations) occur in {passagesForBibleRefs.length} passages
-                    in the database. These interactive scatter plots show <span class="font-semibold">
-                        which passages cite a chosen chapter
-                     of the Bible</span>. Each dot is a passage, placed on the horizontal axis by the verse it
-                    cites and on the vertical axis by 1) the date of the work in which it 
-                    occurs <strong>or</strong> 2) the cluster to which it is defined.
+                    in the database. These interactive scatter plots show citations on <span class="font-semibold">
+                        three</span> levels: 1) for the whole bible, 2) for a selected book and 
+                        3) for a selected chapter. Dots represent passages citing the section
+                        - their size is based on the number of citations (shown in the tooltip on hover). 
+                        One and the same passage can occur several times in the plot if it cites different sections. 
+                    </li>
+                    <li>Dots are placed on the horizontal axis by the book/chapter/verse they
+                    cite and on the vertical axis by 1) the date of the work in which they 
+                    occur <strong>or</strong> 2) the cluster to which they are assigned to.
                 </li>
                 <li>
-                    The horizontal axis does not show the whole chapter. It covers only the
-                    <span class="decoration underline underline-offset-2"> range of verses
-                        </span> from the first to the last verse cited in the database, so
-                    verses at the beginning or end of the chapter are not displayed if no
-                    passage cites them. Verses inside that range that are never cited 
+                    The horizontal axis does not show the whole bible/book/chapter. It covers 
+                    on the first level only the
+                    Bible book which have been cited. On the second and third level it covers 
+                    a <span class="decoration underline underline-offset-2">range of sections
+                        </span> (chapters/verses) from the first to the last cited in the database, so
+                    sections at the beginning or end are not displayed if no
+                    passage cites them. Sections inside that range that are never cited 
                     stay empty.
                 </li>
                 <li>
@@ -41,21 +45,20 @@ import Article from '@/components/article.astro';
                     Dots are colored by genre. To keep the chart readable, only the 
                     { } <span class="decoration underline underline-offset-2">ten most
                     frequent genres</span> get their own color. Passages belonging to less frequent
-                    genres (for instance letters or poetry) are grouped together as "Other" and
-                    shown in gray.
+                    genres (for example polemics) are grouped together as "Other" and
+                    shown in gray. The genre is shown in the tooltip on hover.
                 </li>
         </ul>
         <ul slot="howTo" class="px-5 py-2 list-inside space-y-1">
             <CheckItem>Select a biblical book, then a chapter.</CheckItem>
-            <CheckItem>Switch between the two plots using the button on the right.</CheckItem>
+            <CheckItem>Switch between the two plots (by date and by cluster) using the button on the right.</CheckItem>
             <CheckItem>The legend lists the genres that occur in your selection.</CheckItem>
             <CheckItem>Click a genre in the legend to hide or show its passages.</CheckItem>
             <CheckItem>Hover over a dot for details, and click it to open the passage.</CheckItem>
             <CheckItem>Use the mouse wheel to zoom.</CheckItem>
         </ul>
      </About>
-     
-      <BibleRefsExplorer client:load {passagesForBibleRefs}/>
-    </div>
+     <ChartContainer client:load {passagesForBibleRefs}/>
+      </div>
 </Article>
 </PageLayout>
