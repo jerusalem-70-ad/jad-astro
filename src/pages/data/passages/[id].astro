@@ -62,7 +62,7 @@ const steps = [1, 2, 3];
 <PageLayout title=`passage #${passage.id.toString()}`>
   <ToggleAside title="SEARCH">
   
-      <AsideSearch slot="aside" client:only="svelte" transition:persist />
+    <AsideSearch slot="aside" client:only="svelte" transition:persist mode="detail" />
   
     <Article
       slot="main" wide={true}

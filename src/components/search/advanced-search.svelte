@@ -1,0 +1,56 @@
+<script lang="ts">
+  import SearchController from "@/components/search/search-controller.svelte";
+  import SearchQuery from "@/components/search/search-query.svelte";
+  import SearchSort from "@/components/search/search-sort.svelte";
+  import SearchPanel from "@/components/search/search-panel.svelte";
+  import CurrentFilters from "@/components/search/current-filters.svelte";
+  import SearchStats from "@/components/search/search-stats.svelte";
+  import SearchHits from "@/components/search/search-hits.svelte";
+
+  import SlidersHorizontal from "@lucide/svelte/icons/sliders-horizontal";
+
+  // On small screens the filters are hidden behind a button
+  let showFilters = $state(false);
+</script>
+
+<SearchController />
+
+<!-- Toolbar: text query + sort, above everything else -->
+<div class="mb-4 rounded-xl border border-gray-300 bg-white p-3 shadow-sm">
+  <div class="flex flex-wrap items-center gap-3">
+    <button
+      type="button"
+      aria-label="Filters"
+      aria-expanded={showFilters}
+      aria-controls="search-filters"
+      onclick={() => (showFilters = !showFilters)}
+      class="md:hidden flex h-12 w-12 items-center justify-center rounded-lg border border-neutral-300"
+    >
+      <SlidersHorizontal aria-hidden="true" />
+    </button>
+
+    <div class="min-w-48 flex-1">
+      <SearchQuery placeholder="Search in the texts…" />
+    </div>
+
+    <SearchSort />
+  </div>
+</div>
+
+<!-- Main area: filters on the left, results on the right -->
+<div class="grid items-start gap-4 md:grid-cols-[minmax(16rem,1fr)_3fr]">
+  <div
+    id="search-filters"
+    class={`${showFilters ? "block" : "hidden"} md:block md:sticky md:top-4 md:max-h-[calc(100vh-2rem)] md:overflow-y-auto`}
+  >
+    <SearchPanel />
+  </div>
+
+  <section class="min-w-0 space-y-3">
+    <CurrentFilters />
+    <SearchStats />
+    <div class="rounded-lg bg-white p-2 shadow-xs md:p-4">
+      <SearchHits variant="detailed" />
+    </div>
+  </section>
+</div>

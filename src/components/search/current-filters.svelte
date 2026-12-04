@@ -1,5 +1,6 @@
 <script lang="ts">
   import { filters, defaultFilters } from "@/stores/jad_store.js";
+  import { setDateRange } from "@/stores/jad_store.js";
   import type { Filters, OperatorKey } from "@/types/store";
 
   type ListKey = {
@@ -61,20 +62,26 @@
       [field]: f[field].filter((v) => v !== value)
     }));
   }
+
+
+  const hasDate = $derived(
+    $filters.dateRange.from !== null || $filters.dateRange.to !== null,
+  );
+  const activeCount = $derived(activeFilters.length + (hasDate ? 1 : 0));
 </script>
 
 <div
   class="flex min-h-12 items-center gap-3 rounded-lg border border-brand-200 border-l-4 border-l-brand-400
          bg-white px-3 py-2 text-sm shadow-sm"
 >
-  {#if activeFilters.length === 0}
+  {#if activeCount === 0}
     <p class="text-neutral-600">No filters active, showing all passages.</p>
   {:else}
     <span
       class="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-white"
       title="Active filter groups"
     >
-      {activeFilters.length}
+      {activeCount}
     </span>
 
     <ul class="flex flex-1 flex-wrap items-center gap-x-5 gap-y-2">
@@ -85,36 +92,56 @@
           </strong>
 
            {#if modeFor(field) === "NOT"}
-    <span class="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
-      NOT
-    </span>
-  {/if}
+            <span class="rounded bg-red-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+              NOT
+            </span>
+          {/if}
 
-  {#each values as value, i (value)}
-    {#if i > 0}
-      <span class="text-[10px] font-bold text-brand-350">{separatorFor(field)}</span>
-    {/if}
-    <span
-      class={`inline-flex items-center gap-1 rounded-full border py-0.5 pr-1 pl-2.5 font-medium ${
-        modeFor(field) === "NOT"
-          ? "border-red-300 bg-red-50 text-red-800 line-through"
-          : "border-brand-300/60 bg-brand-100 text-brand-800"
-      }`}
-    >
-              {value.charAt(0).toUpperCase() + value.slice(1)}
+          {#each values as value, i (value)}
+            {#if i > 0}
+              <span class="text-[10px] font-bold text-brand-350">{separatorFor(field)}</span>
+            {/if}
+            <span
+              class={`inline-flex items-center gap-1 rounded-full border py-0.5 pr-1 pl-2.5 font-medium ${
+                modeFor(field) === "NOT"
+                  ? "border-red-300 bg-red-50 text-red-800 line-through"
+                  : "border-brand-300/60 bg-brand-100 text-brand-800"
+              }`}
+            >
+                      {value.charAt(0).toUpperCase() + value.slice(1)}
+                      <button
+                        type="button"
+                        onclick={() => removeValue(field, value)}
+                        aria-label="Remove {value} from {LABELS[field]}"
+                        class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-brand-600
+                              hover:bg-brand-500 hover:text-white"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  {/each}
+                </li>
+        {/each}
+        {#if hasDate}
+          <li class="flex flex-wrap items-center gap-1.5">
+            <strong class="text-xs font-semibold tracking-wide text-brand-700 uppercase">
+              Year range
+            </strong>
+            <span
+              class="inline-flex items-center gap-1 rounded-full border border-brand-300/60 bg-brand-100 py-0.5 pr-1 pl-2.5 font-medium text-brand-800"
+            >
+              {$filters.dateRange.from ?? "…"} – {$filters.dateRange.to ?? "…"}
               <button
                 type="button"
-                onclick={() => removeValue(field, value)}
-                aria-label="Remove {value} from {LABELS[field]}"
-                class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-brand-600
-                       hover:bg-brand-500 hover:text-white"
+                onclick={() => setDateRange({ from: null, to: null })}
+                aria-label="Remove year range"
+                class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-brand-600 hover:bg-brand-500 hover:text-white"
               >
                 ×
               </button>
             </span>
-          {/each}
-        </li>
-      {/each}
+          </li>
+        {/if}
     </ul>
 
     <button

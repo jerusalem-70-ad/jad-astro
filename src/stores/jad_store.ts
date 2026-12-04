@@ -6,6 +6,7 @@ import type {
   FilterMode,
   DateRange,
 } from "@/types/store";
+import type { SortKey } from "@/lib/search/sort-config";
 import type { GraphNode, GraphLink } from "@/types/index";
 
 // ---------- Other stores ----------
@@ -39,6 +40,7 @@ export const defaultFilters: Filters = {
   status: [],
   connectedness: [],
   query: "",
+  sort: "id",
   dateRange: { from: null, to: null },
   operators: {
     authors: "OR",
@@ -75,6 +77,14 @@ export const filters = writable<Filters>(structuredClone(defaultFilters));
 // ---------- Actions ----------
 // Components call these instead of calling filters.update() themselves,
 // so only this file needs to know what the store looks like inside.
+
+export function setQuery(query: string) {
+  filters.update((f) => ({ ...f, query }));
+}
+
+export function setSort(sort: SortKey) {
+  filters.update((f) => ({ ...f, sort }));
+}
 
 /** Add the value if it is not selected, remove it if it is. */
 export function toggleValue(field: ListKey, value: string) {

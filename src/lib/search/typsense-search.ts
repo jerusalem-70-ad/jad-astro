@@ -1,6 +1,7 @@
 import { filteredIds } from "@/stores/jad_store.ts";
 import { createTypesenseClient } from "@/lib/search/create-typesense-client.js";
 import { LIST_FILTERS } from "@/lib/search/filter-config.ts";
+import { sortByFor } from "@/lib/search/sort-config.ts";
 import type {
   DateRange,
   Filters,
@@ -20,15 +21,52 @@ export interface FacetResponse {
   facet_counts?: { field_name: string; counts: FacetCount[] }[];
 }
 
-type IdDoc = { id: string };
+// One entry of the hits list (only the fields we ask Typesense for).
+// It is a `type`, not an `interface`, so it fits the Typesense client's generic.
+export type Hit = {
+  id: string;
+  title?: string;
+  full_text?: string;
+  position_in_work?: string | number;
+  work?: {
+    title?: string;
+    author?: { name?: string }[];
+    date?: { value?: string }[];
+  }[];
+};
 
-// Every search below only asks for the "id" field (include_fields: "id")
-const documents = () => client.collections<IdDoc>(COLLECTION).documents();
+// A hit as the results list needs it
+export type ResultHit = Hit & {
+  snippet: string | null; // text around the match, with <mark> tags
+  normalizedMatch: boolean; // true if the match was found in search_text
+};
+// "ids":  load ALL matching ids (for the graph)
+// "hits": load ONE page of full hits (for the results list)
+export type SearchOptions =
+  | { mode: "ids" }
+  | { mode: "hits"; page?: number; perPage?: number };
+
+export interface SearchResult {
+  response: FacetResponse;
+  found: number;
+  ids: string[]; // filled in mode "ids"
+  hits: ResultHit[]; // filled in mode "hits"
+}
 
 // ---------- Constants ----------
 const client = createTypesenseClient();
 const COLLECTION = "JAD-temp";
-const PER_PAGE = 250; // Typesense maximum
+const PER_PAGE = 250; // Typesense maximum (ids mode)
+const HITS_PER_PAGE = 10;
+const HIT_FIELDS = "id,title,full_text,position_in_work,work";
+const QUERY_BY = "full_text,search_text";
+const QUERY_BY_WEIGHTS = "2,1";
+
+const DATE_FROM_FIELD = "work_date_not_before"; // start of the work's dating
+const DATE_TO_FIELD = "work_date_not_after"; // end of the work's dating
+
+// Every search below returns documents of this shape
+const documents = () => client.collections<Hit>(COLLECTION).documents();
 
 // Store key -> Typesense field name.
 // The list filters come from filter-config.ts, only these two are special.
@@ -75,8 +113,14 @@ export function removeFilter(filters: Filters, key: ListKey): Filters {
   return { ...filters, [key]: [] };
 }
 
-const DATE_FROM_FIELD = "work_date_not_before"; // start of the work's dating
-const DATE_TO_FIELD = "work_date_not_after"; // end of the work's dating
+/** The text query part. Every search uses it, so the counts match the results. */
+function queryParams(filters: Filters) {
+  return {
+    q: filters.query.trim() || "*",
+    query_by: QUERY_BY,
+    query_by_weights: QUERY_BY_WEIGHTS,
+  };
+}
 
 function buildDateFilter({ from, to }: DateRange): string {
   const parts: string[] = [];
@@ -141,7 +185,8 @@ function buildFilterBy(
 // ---------- Searches ----------
 
 /**
- * Main search used for results + graph updates.
+ * Search used by the dashboard: all matching ids go into the filteredIds store.
+ * Returns the response of the first page (it holds the facet counts).
  */
 export async function runSearch(
   filters: Filters,
@@ -154,47 +199,77 @@ export async function runSearch(
 }
 
 /**
- * Raw Typesense search: all matching ids + facet counts.
- * Does NOT update stores.
+ * Raw Typesense search. Does NOT update stores.
  * Uses the stale-query token, so do not call it in parallel
  * with other searches (use fetchFacetsWithout for facets).
+ *
+ * mode "ids":  ALL matching ids + facet counts
+ * mode "hits": ONE page of hits (+ facet counts on page 1)
  */
 export async function searchTypesense(
   filters: Filters,
   allowedIds: string[] = [],
-): Promise<{ response: FacetResponse; ids: string[] } | null> {
+  options: SearchOptions = { mode: "ids" },
+): Promise<SearchResult | null> {
   const token = ++currentSearchToken;
 
   try {
-    const filter_by = buildFilterBy(filters, allowedIds);
     const base = {
-      q: "*",
-      query_by: "search_text",
-      filter_by,
-      per_page: PER_PAGE,
-      include_fields: "id",
+      ...queryParams(filters),
+      filter_by: buildFilterBy(filters, allowedIds),
+      sort_by: sortByFor(filters.sort),
     };
+
+    // ---------- mode "hits": one page with the fields for the list ----------
+    if (options.mode === "hits") {
+      const page = options.page ?? 1;
+
+      const res = await documents().search({
+        ...base,
+        per_page: options.perPage ?? HITS_PER_PAGE,
+        page,
+        include_fields: HIT_FIELDS,
+        highlight_fields: "full_text,search_text",
+        highlight_affix_num_tokens: 20, // words before and after the match
+        snippet_threshold: 30, // longer texts get a snippet, shorter ones are shown whole
+        ...(page === 1
+          ? { facet_by: FACET_FIELDS, max_facet_values: 500 }
+          : {}),
+      });
+
+      // stale query protection
+      if (token !== currentSearchToken) return null;
+
+      return {
+        response: res,
+        found: res.found ?? 0,
+        ids: [],
+        hits: (res.hits ?? []).map(toResultHit),
+      };
+    }
+
+    // ---------- mode "ids": every matching id ----------
+    const idsBase = { ...base, per_page: PER_PAGE, include_fields: "id" };
 
     // Page 1: ids AND facet counts
     const first = await documents().search({
-      ...base,
+      ...idsBase,
       page: 1,
       facet_by: FACET_FIELDS,
       max_facet_values: 500,
     });
 
-    // stale query protection
     if (token !== currentSearchToken) return null;
 
+    const found = first.found ?? 0;
     const ids = (first.hits ?? []).map((h) => h.document.id);
 
-    // Remaining pages: ids only (the facets are the same on every page),
-    // and all pages at the same time
-    const lastPage = Math.ceil((first.found ?? 0) / PER_PAGE);
+    // Remaining pages: ids only, all at the same time
+    const lastPage = Math.ceil(found / PER_PAGE);
     if (lastPage > 1) {
       const pages = await Promise.all(
         Array.from({ length: lastPage - 1 }, (_, i) =>
-          documents().search({ ...base, page: i + 2 }),
+          documents().search({ ...idsBase, page: i + 2 }),
         ),
       );
 
@@ -205,7 +280,7 @@ export async function searchTypesense(
       }
     }
 
-    return { response: first, ids };
+    return { response: first, found, ids, hits: [] };
   } catch (err) {
     console.error("Typesense search error:", err);
     return null;
@@ -224,9 +299,8 @@ export async function fetchFacetsWithout(
   const filter_by = buildFilterBy(removeFilter(filters, key));
 
   try {
-    const res = await client.collections(COLLECTION).documents().search({
-      q: "*",
-      query_by: "search_text",
+    const res = await documents().search({
+      ...queryParams(filters),
       filter_by,
       facet_by: fieldName,
       max_facet_values: 500,
@@ -261,4 +335,20 @@ export async function fetchOwnFacets(
   );
 
   return Object.fromEntries(keys.map((key, i) => [key, results[i]]));
+}
+
+// helper to set the hits, mark if text from original or normalised
+function toResultHit(h: { document: Hit; highlight?: unknown }): ResultHit {
+  const hl = h.highlight as Record<string, { snippet?: string }> | undefined;
+  const full = hl?.full_text?.snippet ?? "";
+  const normalized = hl?.search_text?.snippet ?? "";
+
+  if (full.includes("<mark>")) {
+    return { ...h.document, snippet: full, normalizedMatch: false };
+  }
+  if (normalized.includes("<mark>")) {
+    return { ...h.document, snippet: normalized, normalizedMatch: true };
+  }
+  // no text query, or no match: the component shows the start of full_text
+  return { ...h.document, snippet: null, normalizedMatch: false };
 }
