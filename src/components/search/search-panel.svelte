@@ -65,7 +65,7 @@ $: visibleFilters = LIST_FILTERS.filter((f) => show(f.key));
           Using <strong>NOT</strong> displays passages containing neither of the keywords.
         </p>
 
-        <p>The visualisations update instantly as filters are applied.</p>
+        <p>The results update instantly as filters are applied.</p>
 
         <button
           type="button"

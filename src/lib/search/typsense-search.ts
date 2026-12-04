@@ -65,9 +65,6 @@ const QUERY_BY_WEIGHTS = "2,1";
 const DATE_FROM_FIELD = "work_date_not_before"; // start of the work's dating
 const DATE_TO_FIELD = "work_date_not_after"; // end of the work's dating
 
-// Every search below returns documents of this shape
-const documents = () => client.collections<Hit>(COLLECTION).documents();
-
 // Store key -> Typesense field name.
 // The list filters come from filter-config.ts, only these two are special.
 export const FIELD_MAP = {
@@ -224,7 +221,7 @@ export async function searchTypesense(
     if (options.mode === "hits") {
       const page = options.page ?? 1;
 
-      const res = await documents().search({
+      const res = await typesenseSearch({
         ...base,
         per_page: options.perPage ?? HITS_PER_PAGE,
         page,
@@ -252,7 +249,7 @@ export async function searchTypesense(
     const idsBase = { ...base, per_page: PER_PAGE, include_fields: "id" };
 
     // Page 1: ids AND facet counts
-    const first = await documents().search({
+    const first = await typesenseSearch({
       ...idsBase,
       page: 1,
       facet_by: FACET_FIELDS,
@@ -269,7 +266,7 @@ export async function searchTypesense(
     if (lastPage > 1) {
       const pages = await Promise.all(
         Array.from({ length: lastPage - 1 }, (_, i) =>
-          documents().search({ ...idsBase, page: i + 2 }),
+          typesenseSearch({ ...idsBase, page: i + 2 }),
         ),
       );
 
@@ -291,15 +288,17 @@ export async function searchTypesense(
  * Facet counts for ONE field, ignoring that field's own filter.
  * Does not use currentSearchToken, so it never cancels the main search.
  */
+
 export async function fetchFacetsWithout(
   filters: Filters,
   key: OperatorKey,
+  allowedIds: string[] = [],
 ): Promise<FacetCount[]> {
   const fieldName = FIELD_MAP[key];
-  const filter_by = buildFilterBy(removeFilter(filters, key));
+  const filter_by = buildFilterBy(removeFilter(filters, key), allowedIds);
 
   try {
-    const res = await documents().search({
+    const res = await typesenseSearch({
       ...queryParams(filters),
       filter_by,
       facet_by: fieldName,
@@ -322,6 +321,7 @@ export async function fetchFacetsWithout(
  */
 export async function fetchOwnFacets(
   filters: Filters,
+  allowedIds: string[] = [],
 ): Promise<Partial<Record<OperatorKey, FacetCount[]>>> {
   const keys = LIST_FILTERS.map((f) => f.key).filter((key) => {
     if (filters[key].length === 0) return false;
@@ -331,10 +331,26 @@ export async function fetchOwnFacets(
   });
 
   const results = await Promise.all(
-    keys.map((key) => fetchFacetsWithout(filters, key)),
+    keys.map((key) => fetchFacetsWithout(filters, key, allowedIds)),
   );
 
   return Object.fromEntries(keys.map((key, i) => [key, results[i]]));
+}
+
+/** ALL options of every list filter: no filters, no query, no restriction. */
+export async function fetchMasterFacets(): Promise<FacetResponse | null> {
+  try {
+    return await typesenseSearch({
+      q: "*",
+      query_by: QUERY_BY,
+      facet_by: FACET_FIELDS,
+      max_facet_values: 500,
+      per_page: 0,
+    });
+  } catch (err) {
+    console.error("Typesense master facet error:", err);
+    return null;
+  }
 }
 
 // helper to set the hits, mark if text from original or normalised
@@ -351,4 +367,26 @@ function toResultHit(h: { document: Hit; highlight?: unknown }): ResultHit {
   }
   // no text query, or no match: the component shows the start of full_text
   return { ...h.document, snippet: null, normalizedMatch: false };
+}
+
+interface RawResponse extends FacetResponse {
+  hits?: { document: Hit; highlight?: unknown }[];
+  error?: string;
+}
+
+/**
+ * One search sent as multi_search (POST). The filter goes into the request
+ * body, so a very long filter_by (a list of thousands of ids) still fits.
+ */
+async function typesenseSearch(
+  params: Record<string, unknown>,
+): Promise<RawResponse> {
+  const { results } = await client.multiSearch.perform({
+    searches: [{ collection: COLLECTION, ...params }],
+  } as unknown as Parameters<typeof client.multiSearch.perform>[0]);
+
+  const res = results[0] as unknown as RawResponse;
+  // multi_search reports errors inside the result instead of throwing
+  if (res.error) throw new Error(res.error);
+  return res;
 }

@@ -2,8 +2,8 @@
 import Layout from "@/layouts/page-layout.astro";
 import NavLink from "@/components/nav-link.astro";
 import { Icon } from "astro-icon/components";
-import SearchPanel from "@/components/search/filter-panel.astro";
-
+import LinguisticFilter from "@/components/search/linguistic-filter.svelte";
+import CurrentFilters from "@/components/search/current-filters.svelte";
 ---
 
 <Layout title="Linguistic Search">
@@ -31,34 +31,8 @@ import SearchPanel from "@/components/search/filter-panel.astro";
       <!-- Intro note -->
     
     <!-- text normalisation Note -->       
-       <details class="mb-4 p-4 bg-yellow-50 border border-yellow-300 rounded-lg text-sm/6 group">
-        <summary class="flex gap-2 items-center font-semibold text-yellow-800 cursor-pointer uppercase">
-          <span>Text normalisation</span>
-           <svg
-                class="w-4 h-4 text-neutral-500 group-open:rotate-180 transition-transform"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"                >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-            </svg>
-        </summary>
-        <div class="text-sm grid gap-1 pt-2">  
-          <p>To make linguistic searching more consistent across the corpus, we have normalised the spelling of all passages.  
-          The current normalisation applies the following transformations:
-          <ul class="list-disc list-inside space-y-1 text-sm text-gray-600">  
-            <li><strong>y</strong> and <strong>j</strong> are normalised to <strong>i</strong>;</li>
-            <li><strong>v</strong> is generally normalised to <strong>u</strong>, except when it occurs at the beginning of a word followed by a vowel, or mid-word between two vowels.</li>
-          </ul>
-        </p>
-        <p class="text-sm">
-          Users should keep these normalisations in mind when formulating linguistic searches, as the searchable text may differ from the spelling found in the original manuscript or edition. <br/>Example: you will find no matches when searching for 'ciuitas', since all instances of the word are normalised to 'civitas'.
-          For more details see the <NavLink href="/about/technical">technical implementation</NavLink>.
-        </p>
-        </div>
-      </details>
-     <!-- Search Guide -->
-    <details  class="mb-4 p-4 bg-neutral-50 border border-brand-200 rounded-lg group">
+       <details class="mb-4 p-4 bg-neutral-50 border border-brand-200  rounded-lg text-sm/6 group">
+       
       <summary class="flex gap-2 items-center font-semibold text-lg cursor-pointer text-neutral-800 uppercase">
      <span>How to use the linguistic search</span>
      <svg
@@ -73,8 +47,8 @@ import SearchPanel from "@/components/search/filter-panel.astro";
     
       <div class=" grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-4 text-sm pt-3">
      <!-- Search Modes -->
-     <div>
-       <div>
+     <div class="grid gap-1">
+       <div >
         <p class="font-semibold text-neutral-800 mb-2 decoration underline underline-offset-4 text-base">Select one of the <span class="font-bold">four</span> search modes available in the drop down menu below:</p>
          <ul class="pt-3 space-y-2 ml-4 list-decimal">
            <li>
@@ -132,17 +106,29 @@ import SearchPanel from "@/components/search/filter-panel.astro";
        
          </ul>
        </div>
-        <!-- Filtering -->
-          <div>
-          <h3 class="font-semibold text-neutral-800 mb-2 decoration underline underline-offset-4 text-base pt-0.5">Filtering (optional):</h3>
-          <p>You can further refine the results by using the facetted filters <strong>after</strong> executing a phrase search .</p>
-         </div>
+       <div>  
+        <h3 class="font-semibold decoration underline underline-offset-2 text-neutral-800">Note on text normalisation:</h3>
+        <p>To make linguistic searching more consistent across the corpus, we have normalised the spelling of all passages.  
+          The current normalisation applies the following transformations:
+          <ul class="list-disc list-inside text-sm space-y-1 text-gray-700">  
+            <li><strong>y</strong> and <strong>j</strong> are normalised to <strong>i</strong>;</li>
+            <li><strong>v</strong> is generally normalised to <strong>u</strong>, except when it occurs at the 
+              beginning of a word followed by a vowel (e.g. 'victoria'), or mid-word between two vowels (e.g. 'civitas').</li>
+            </ul>
+          </p>       
+        </div>
+       
      </div>
      
      <div class="grid content-between justify-start">
-       <!-- Wildcards -->
+       <!-- Filtering -->
+          <div>
+          <h3 class="font-semibold text-neutral-800 mb-2 decoration underline underline-offset-4 text-base pt-0.5">Filtering:</h3>
+          <p>You can further refine the results by using the facetted filters <strong>after</strong> executing a phrase search .</p>
+         </div> 
+      <!-- Wildcards -->
        <div>
-         <h3 class="font-semibold text-neutral-800 mb-2 decoration underline underline-offset-4 text-base">Opionally use wildcards with any of the four modes:</h3>
+         <h3 class="font-semibold text-neutral-800 mb-2 decoration underline underline-offset-4 text-base">Use of wildcards with any of the four modes:</h3>
          <ul class="space-y-2 ml-4">
            <li>
              <code class="bg-white px-2 py-1 rounded text-xs">.</code> (dot) = matches any <strong>single</strong> character
@@ -196,40 +182,76 @@ import SearchPanel from "@/components/search/filter-panel.astro";
        </div>
      </div>
     </div>
+     
     </details>
-    <div class="space-y-2 md:grid grid-cols-[1fr_3fr] gap-4 items-stretch">
-      <div class="border border-gray-300 rounded-lg px-2 py-1 flex items-center gap-1 bg-brand-500/70">
-        <label for="search-type-select" class="text-white font-semibold text-xl font-mono uppercase">Search Mode: </label>
-        <select id="search-type-select" class="flex-1 text-brand-700 text-lg font-mono font-semibold rounded-lg py-1.5 px-2 bg-brand-50">
-          <option value="simple">Simple</option>
-          <option value="phrase">Phrase</option>
-          <option value="lemma">Lemma</option>
-          <option value="cql">CQL</option>
-        </select>
-      </div>
-      <div class="flex gap-1 self-start">
-        <input type="text" id="search-input" class="w-full p-2 border-4 border-brand-400 rounded-lg  focus-visible:outline-none
-    focus-visible:ring-2
-    focus-visible:ring-sage-900">
-        <button id="search-button" class="bg-brand-400 text-brand-100 text-base font-semibold
-            py-1 px-2 border border-brand-900 hover:bg-brand-600 rounded-sm justify-self-end cursor-pointer uppercase">Search</button>
-      </div>
-    
-      <SearchPanel noskeSearch = {true}/>
-      <section class="space-y-3">
-        <div id="current-refinements" class="hidden"/>
-        <div class="grid space-y-2 justify-items-center">    
-            <div id="stats" class="py-2 text-center"></div>      
-         
-          <div id="results" class="bg-white"></div>
-          <div id="pagination"></div>
+
+      <div class="flex flex-wrap items-center gap-3 py-2">
+        <button
+          id="filter-button"
+          type="button"
+          aria-label="Filters"
+          aria-expanded="false"
+          aria-controls="search-filters"
+          class="md:hidden flex h-12 w-12 items-center justify-center rounded-lg border border-neutral-300"
+        >
+          <Icon aria-hidden="true" name="lucide:sliders-horizontal" />
+        </button>
+
+        <div class="border border-gray-300 rounded-lg px-2 py-1 flex items-center gap-1 bg-brand-500/70">
+          <label for="search-type-select" class="text-white font-semibold text-xl font-mono uppercase">Search Mode: </label>
+          <select id="search-type-select" class="text-brand-700 text-lg font-mono font-semibold rounded-lg py-1.5 px-2 bg-brand-50">
+            <option value="simple">Simple</option>
+            <option value="phrase">Phrase</option>
+            <option value="lemma">Lemma</option>
+            <option value="cql">CQL</option>
+          </select>
         </div>
+
+        <div class="flex min-w-48 flex-1 gap-1">
+          <input
+            type="text"
+            id="search-input"
+            class="w-full p-2 border-4 border-brand-400 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-900"
+          />
+          <button
+            id="search-button"
+            class="bg-brand-400 text-brand-100 text-base font-semibold py-1 px-2 border border-brand-900 hover:bg-brand-600 rounded-sm cursor-pointer uppercase"
+          >
+            Search
+          </button>
+        </div>
+      </div>
+
+    <div class="grid items-start gap-4 md:grid-cols-[minmax(16rem,1fr)_3fr]">
+      <div
+        id="search-filters"
+        class="hidden md:block md:sticky md:top-4 md:max-h-[calc(100vh-2rem)] md:overflow-y-auto"
+      >
+        <LinguisticFilter client:load />
+      </div>
+
+      <section class="min-w-0 space-y-3">
+        <CurrentFilters client:load />
+        <div id="stats" class="py-2 text-center"></div>
+        <div id="results" class="rounded-lg bg-white p-2 md:p-4 shadow-xs"></div>
+        <div id="pagination" class="flex justify-center"></div>
       </section>
     </div>
   </div>
-</div>
-    
+
+    </div>
 </Layout>
 
 <script src="@/lib/noske/noske-search.js"></script>
-<script src="@/lib/advanced-search.js"></script>
+
+<!-- Mobile: the filters are hidden behind a button -->
+<script>
+  const button = document.getElementById("filter-button");
+  const filters = document.getElementById("search-filters");
+
+  button?.addEventListener("click", () => {
+    // classList.toggle returns true when "hidden" was just ADDED
+    const isOpen = filters?.classList.toggle("hidden") === false;
+    button.setAttribute("aria-expanded", String(isOpen));
+  });
+</script>

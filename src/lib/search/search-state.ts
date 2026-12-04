@@ -4,6 +4,7 @@ import { LIST_FILTERS } from "@/lib/search/filter-config.ts";
 import {
   searchTypesense,
   fetchOwnFacets,
+  fetchMasterFacets,
   getFacet,
 } from "@/lib/search/typsense-search.ts";
 import type { ResultHit } from "@/lib/search/typsense-search.ts";
@@ -14,16 +15,16 @@ export type FacetItem = { name: string };
 export type CountMap = Record<string, number>;
 
 export interface ResultsState {
-  hits: ResultHit[]; // the hits loaded so far (all pages together)
-  found: number; // how many passages match in total
-  page: number; // last page that was loaded
-  loading: boolean; // a new search is running
-  loadingMore: boolean; // "load more" is running
+  hits: ResultHit[];
+  found: number;
+  page: number;
+  loading: boolean;
+  loadingMore: boolean;
 }
 
 // ---------- Stores (the components only READ these) ----------
 
-// All options of each filter, filled once and then kept
+// All options of each filter (loaded once, unrestricted)
 export const masterLists = writable<Partial<Record<OperatorKey, FacetItem[]>>>(
   {},
 );
@@ -35,30 +36,32 @@ export const results = writable<ResultsState>({
   hits: [],
   found: 0,
   page: 1,
-  loading: true, // true until the first search is done, so "no results" is not shown too early
+  loading: true,
   loadingMore: false,
 });
 
-// Only meaningful for pages that show hits (not for the dashboard, which collects ids)
 export const hasMore = derived(results, (r) => r.hits.length < r.found);
+
+/**
+ * Restricts every search to these passage ids (used by the linguistic search).
+ *   null    = no restriction (all normal pages)
+ *   []      = nothing is allowed (before the first NoSketch search): all counts are 0
+ *   [a, b]  = only these passages
+ */
+export const allowedIds = writable<string[] | null>(null);
 
 // ---------- The search itself ----------
 const QUERY_DEBOUNCE_MS = 250;
 
-let runToken = 0; // every new search gets a number, so old answers can be ignored
+let runToken = 0;
 let stopCurrent: (() => void) | null = null;
 
 export interface StartOptions {
-  /** true: load ALL matching ids into filteredIds (dashboard / graph).
+  /** true: load ALL matching ids into filteredIds (dashboard, linguistic search).
    *  false: load pages of hits for a results list. */
   collectIds?: boolean;
 }
 
-/**
- * Starts searching whenever the filters store changes.
- * Returns a function that stops it again.
- * Call it once per page (SearchController does this).
- */
 export function startSearch({
   collectIds = false,
 }: StartOptions = {}): () => void {
@@ -69,72 +72,96 @@ export function startSearch({
     return () => {};
   }
 
+  loadMasterLists();
+
   let timer: ReturnType<typeof setTimeout> | undefined;
   let lastQuery: string | null = null;
 
-  const unsubscribe = filters.subscribe((f) => {
+  // Searches again when the filters OR the allowed ids change
+  const unsubscribe = derived([filters, allowedIds], ([f, ids]) => ({
+    f,
+    ids,
+  })).subscribe(({ f, ids }) => {
     clearTimeout(timer);
 
-    // Typing in the text box waits a moment, clicks on filters run at once
     const queryChanged = lastQuery !== null && f.query !== lastQuery;
     lastQuery = f.query;
 
     if (queryChanged) {
-      timer = setTimeout(() => run(f, collectIds), QUERY_DEBOUNCE_MS);
+      timer = setTimeout(() => run(f, ids, collectIds), QUERY_DEBOUNCE_MS);
     } else {
-      run(f, collectIds);
+      run(f, ids, collectIds);
     }
   });
 
   stopCurrent = () => {
     clearTimeout(timer);
     unsubscribe();
-    runToken++; // answers that are still on the way are ignored
+    runToken++;
     stopCurrent = null;
   };
 
   return stopCurrent;
 }
 
-async function run(f: Filters, collectIds: boolean) {
+async function loadMasterLists() {
+  const response = await fetchMasterFacets();
+  if (!response) return;
+
+  const next: Partial<Record<OperatorKey, FacetItem[]>> = {};
+  for (const { key, facet } of LIST_FILTERS) {
+    next[key] = [...getFacet(response, facet)]
+      .sort((a, b) => b.count - a.count)
+      .map((c) => ({ name: c.value }));
+  }
+  masterLists.set(next);
+}
+
+async function run(f: Filters, ids: string[] | null, collectIds: boolean) {
   const token = ++runToken;
+
+  // Nothing is allowed (no NoSketch search yet, or it found nothing):
+  // no need to ask Typesense, the answer is "nothing"
+  if (ids !== null && ids.length === 0) {
+    facetCounts.set({});
+    if (collectIds) filteredIds.set(new Set());
+    results.set({
+      hits: [],
+      found: 0,
+      page: 1,
+      loading: false,
+      loadingMore: false,
+    });
+    return;
+  }
+
   results.update((r) => ({ ...r, loading: true, loadingMore: false }));
 
-  // The two requests don't depend on each other, so run them at the same time
+  const allowed = ids ?? [];
+
   const [result, own] = await Promise.all([
-    searchTypesense(f, [], collectIds ? { mode: "ids" } : { mode: "hits" }),
-    fetchOwnFacets(f), // counts for OR / NOT fields that have a selection
+    searchTypesense(
+      f,
+      allowed,
+      collectIds ? { mode: "ids" } : { mode: "hits" },
+    ),
+    fetchOwnFacets(f, allowed),
   ]);
 
-  // A newer search has started in the meantime: this answer is old, drop it
   if (token !== runToken) return;
 
-  // Error (already logged in typsense-search.ts)
   if (!result) {
     results.update((r) => ({ ...r, loading: false }));
     return;
   }
 
-  // ----- facet counts + master lists -----
+  // ----- facet counts -----
   const nextCounts: Partial<Record<OperatorKey, CountMap>> = {};
-  const nextMaster = { ...get(masterLists) };
-
   for (const { key, facet } of LIST_FILTERS) {
-    // Own facets if this field has them, otherwise the main response
     const list = own[key] ?? getFacet(result.response, facet);
-
     nextCounts[key] = Object.fromEntries(list.map((c) => [c.value, c.count]));
-
-    // Master list: only filled the first time, sorted by count
-    if (!nextMaster[key]?.length) {
-      nextMaster[key] = [...list]
-        .sort((a, b) => b.count - a.count)
-        .map((c) => ({ name: c.value }));
-    }
   }
-
   facetCounts.set(nextCounts);
-  masterLists.set(nextMaster);
 
   // ----- the results -----
   if (collectIds) filteredIds.set(new Set(result.ids));
@@ -148,7 +175,7 @@ async function run(f: Filters, collectIds: boolean) {
   });
 }
 
-/** Loads the next page of hits (infinite scroll / "Load more" button). */
+/** Loads the next page of hits ("Show more results"). */
 export async function loadMore() {
   const current = get(results);
   if (
@@ -158,15 +185,14 @@ export async function loadMore() {
   )
     return;
 
-  const token = runToken; // remember which search this belongs to
+  const token = runToken;
   results.update((r) => ({ ...r, loadingMore: true }));
 
-  const next = await searchTypesense(get(filters), [], {
+  const next = await searchTypesense(get(filters), get(allowedIds) ?? [], {
     mode: "hits",
     page: current.page + 1,
   });
 
-  // The filters changed while we were loading: these hits belong to an old search
   if (token !== runToken) return;
 
   if (!next) {
