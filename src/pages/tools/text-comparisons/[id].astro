@@ -3,7 +3,7 @@ import PageLayout from "@/layouts/page-layout.astro";
 import passages from "@/content/data/passages.json";
 import Article from "@/components/article.astro";
 import type { Passage } from "@/types";
-import PassageCard from "@/components/passage-card.astro";
+import PassageCard from "@/components/passage-card.svelte";
 import CompareCard from "@/components/compare-card.svelte";
 import AsideSearch from "@/components/aside-search.svelte";
 import ToggleAside from "@/components/toggle-aside.astro"
@@ -43,7 +43,7 @@ const shortTitle = passage.work?.[0]?.author?.length > 0
      
  <ToggleAside title="SEARCH">
   
-      <AsideSearch slot="aside" client:only="svelte" transition:persist />
+      <AsideSearch slot="aside" client:only="svelte" transition:persist mode="comparison"/>
   
     <Article slot="main" mainTitle= {`Text Comparisons for Passage ${shortTitle}`} wide={true}>
       <p class="text-sm text-neutral-700 mb-4">
@@ -52,12 +52,12 @@ const shortTitle = passage.work?.[0]?.author?.length > 0
     <div class="w-full mx-auto grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3 items-start">
         {sources.length > 0 && (
             sources.map((sourceP) => (
-            <PassageCard passage={sourceP} type="source" />
+            <PassageCard client:only="svelte" passage={sourceP} type="source" />
         )))}
-        <PassageCard passage={passage} type="main" />
+        <PassageCard client:only="svelte"  passage={passage} type="main" />
         {usedBy.length > 0 && (
             usedBy.map((usedP) => (
-                <PassageCard passage={usedP} type="derivative" />
+                <PassageCard  client:only="svelte" passage={usedP} type="derivative" />
             ))           
         )}
     </div>

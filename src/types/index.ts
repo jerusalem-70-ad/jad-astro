@@ -370,3 +370,10 @@ export interface PassageForBiblRefs {
   genre: string;
   cluster: { value: string; dateFrom: string }[];
 }
+
+export interface PassageForBiblComm {
+  jad_id: string;
+  workTitle: string;
+  bible_comm_lvl0: string;
+  bible_comm_lvl1: string;
+}
