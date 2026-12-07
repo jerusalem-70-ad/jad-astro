@@ -1,21 +1,23 @@
 <script lang="ts">
   import NavLink from "@/components/nav-link.svelte";
-
-  // The card accepts both JSON shapes:
-  //  - full passages.json: author is [{ name: "..." }]
-  //  - slim per-passage JSON: author is "..."
+// card used in text-comparisons - but in two places hence
+  // it accepts two JSON shapes:
+  //  - full passages.json: author is [{ name: "..." }] - for the text-comparisons astro
+  //  - slim per-passage JSON: author is "..." for the reactive svelte pulling extra data from 
+  // slimmer public/data/passages.json
+  
   interface CardWork {
     title: string;
     author?: string | { name: string }[];
   }
 
-  interface CardPassage {
-    id: number;
-    jad_id: string | number;
-    work?: CardWork[];
-    position_in_work?: string;
-    text_paragraph?: string;
-  }
+ interface CardPassage {
+  id: number;
+  jad_id: string | number;
+  work?: CardWork[];
+  position_in_work?: string | null;
+  text_paragraph?: string | null;
+}
 
   interface Props {
     passage: CardPassage;
@@ -40,7 +42,7 @@
 
   const passageTitle = $derived(authorName ? `${authorName}: ${title}` : title);
 
-  // Styling based on type (unchanged)
+  // Styling based on type 
   const bgColor = $derived(type === "main" ? "bg-orange-100" : "bg-brand-50");
   const borderColor = $derived(
     type === "main" ? "border-2 border-brand-650" : "border border-brand-650"
