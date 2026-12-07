@@ -19,23 +19,35 @@ export async function getStaticPaths() {
 
 const { data: passage } = Astro.props;
 
-
-// pull full passage sources and derivatives
-
-const sources = passages.filter((p) => passage.source_passage?.some((source) => source.id === p.id))
-.map((p) => ({
+// keep only the fields the card needs
+type SlimInput = Pick<
+  Passage,
+  "id" | "jad_id" | "work" | "position_in_work" | "text_paragraph"
+>;
+const toSlim = (p: SlimInput) => ({
   id: p.id,
   jad_id: p.jad_id,
+  work: p.work,
+  position_in_work: p.position_in_work,
   text_paragraph: p.text_paragraph,
-  work: p.work,}));
+});
 
-const usedBy = Object.values(passages).filter((item) =>
-  item.source_passage.some((source) => source.id === passage.id)
-);
+const sources = passages
+  .filter((p) => passage.source_passage?.some((source) => source.id === p.id))
+  .map(toSlim);
+
+const usedBy = Object.values(passages)
+  .filter((item) => item.source_passage?.some((source) => source.id === passage.id))
+  .map(toSlim);
+
+const slimPassage = toSlim(passage);
+// pull full passage sources and derivatives
+
 
 const shortTitle = passage.work?.[0]?.author?.length > 0
                         ? `(#${passage.id}) ${passage.work?.[0]?.author[0]?.name}: ${passage.work?.[0]?.title}`
                         : `(#${passage.id}) ${passage.work?.[0]?.title || "N/A"}`;
+
 
 ---
 
@@ -54,7 +66,7 @@ const shortTitle = passage.work?.[0]?.author?.length > 0
             sources.map((sourceP) => (
             <PassageCard client:only="svelte" passage={sourceP} type="source" />
         )))}
-        <PassageCard client:only="svelte"  passage={passage} type="main" />
+        <PassageCard client:only="svelte"  passage={slimPassage} type="main" />
         {usedBy.length > 0 && (
             usedBy.map((usedP) => (
                 <PassageCard  client:only="svelte" passage={usedP} type="derivative" />
