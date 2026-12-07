@@ -6,7 +6,7 @@ import ToggleAside from '@/components/toggle-aside.astro';
 ---
 <PageLayout title="AI Graph">
     <ToggleAside title="SEARCH Passage ID">
-        <AsideSearch slot="aside" client:only="svelte" enableGraph={true} />
+        <AsideSearch slot="aside" client:only="svelte" mode="graph"/>
         <GraphDb slot="main" client:only="svelte" />
     </ToggleAside>
 </PageLayout>

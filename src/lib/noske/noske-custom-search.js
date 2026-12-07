@@ -294,7 +294,7 @@ class CustomNoskeSearch {
         ` 
        
       <div class="md:flex justify-between gap-1 space-y-1">
-        <dl class="grid grid-cols-2 gap-x-4 ">
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 ">
           <dt class="font-semibold">Title:</dt>
           <dd>${title}${position}</dd>
 

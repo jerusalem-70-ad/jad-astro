@@ -14,43 +14,44 @@
 </script>
 
 <SearchController />
+<div class="bg-white border border-gray-300 rounded-xl p-4 shadow-sm">
 
-<!-- Toolbar: text query + sort, above everything else -->
-<div class="mb-4 rounded-xl border border-gray-300 bg-white p-3 shadow-sm">
-  <div class="flex flex-wrap items-center gap-3">
-    <button
-      type="button"
-      aria-label="Filters"
-      aria-expanded={showFilters}
-      aria-controls="search-filters"
-      onclick={() => (showFilters = !showFilters)}
-      class="md:hidden flex h-12 w-12 items-center justify-center rounded-lg border border-neutral-300"
+  <!-- Toolbar: text query + sort, above everything else -->
+    <div class="flex flex-wrap items-stretch gap-3 mb-3">
+      <button
+        type="button"
+        aria-label="Filters"
+        aria-expanded={showFilters}
+        aria-controls="search-filters"
+        onclick={() => (showFilters = !showFilters)}
+        class="md:hidden flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-300"
+      >
+        <SlidersHorizontal aria-hidden="true" />
+      </button>
+
+      <div class="min-w-48 flex-1">
+        <SearchQuery placeholder="Search in the texts…" />
+      </div>
+
+      <SearchSort />
+    </div>
+
+  <!-- Main area: filters on the left, results on the right -->
+  <div class="grid items-start gap-4 md:grid-cols-[minmax(16rem,1fr)_3fr]">
+    <div
+      id="search-filters"
+      class={`${showFilters ? "block" : "hidden"} md:block md:sticky md:top-4 md:max-h-[calc(100vh-2rem)] md:overflow-y-auto`}
     >
-      <SlidersHorizontal aria-hidden="true" />
-    </button>
-
-    <div class="min-w-48 flex-1">
-      <SearchQuery placeholder="Search in the texts…" />
+      <SearchPanel />
     </div>
 
-    <SearchSort />
-  </div>
-</div>
-
-<!-- Main area: filters on the left, results on the right -->
-<div class="grid items-start gap-4 md:grid-cols-[minmax(16rem,1fr)_3fr]">
-  <div
-    id="search-filters"
-    class={`${showFilters ? "block" : "hidden"} md:block md:sticky md:top-4 md:max-h-[calc(100vh-2rem)] md:overflow-y-auto`}
-  >
-    <SearchPanel />
+    <section class="min-w-0 space-y-3">
+      <CurrentFilters />
+      <SearchStats />
+      <div class="rounded-lg bg-white p-2 shadow-xs md:p-4">
+        <SearchHits variant="detailed" />
+      </div>
+    </section>
   </div>
 
-  <section class="min-w-0 space-y-3">
-    <CurrentFilters />
-    <SearchStats />
-    <div class="rounded-lg bg-white p-2 shadow-xs md:p-4">
-      <SearchHits variant="detailed" />
-    </div>
-  </section>
 </div>

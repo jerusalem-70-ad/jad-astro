@@ -57,15 +57,15 @@
   const clusterOption = $derived(optionFor("cluster"));
 </script>
 
-<div class="flex flex-col min-w-0 gap-3 lg:p-10 p-3 border rounded-lg bg-white shadow-2xl">
-  <div class="flex justify-between gap-4 items-start min-w-0">
-    <div class="border border-gray-300 rounded-lg pl-2 pr-1 py-1 flex items-center gap-2 bg-brand-500/70">
-      <label for="bible-select" class="text-white font-semibold text-xl">Bible Book</label>
+<div class="md:flex flex-col min-w-0 gap-3 lg:p-10 p-0 md:border rounded-lg bg-white shadow-2xl">
+  <div class="md:flex justify-between gap-4 items-start min-w-0">
+    <div class="md:flex grid grid-cols-2 gap-0.5 md:gap-2 items-center border border-gray-300 rounded-lg pl-2 pr-1 py-1 md:text-lg font-semibold bg-brand-500/70">
+      <label for="bible-select" class="text-white font-semibold">Bible Book</label>
       <select
         id="bible-select"
         bind:value={selectedBook}
         onchange={onBookChange}
-        class="flex-1 text-brand-700 text-lg font-mono font-semibold rounded-lg py-1.5 px-2 bg-brand-50"
+        class="flex-1 text-brand-700 font-mono  rounded-lg py-1.5 px-2 bg-brand-50"
       >
         <option value="">All books</option>
         {#each S.books as b}
@@ -73,12 +73,12 @@
         {/each}
       </select>
 
-      <label for="chapter-select" class="text-white font-semibold text-xl">Chapter</label>
+      <label for="chapter-select" class="text-white">Chapter</label>
       <select
         id="chapter-select"
         bind:value={selectedChapter}
         disabled={!selectedBook}
-        class="flex-1 text-brand-700 text-lg font-mono font-semibold rounded-lg py-1.5 px-2 bg-brand-50 disabled:opacity-50"
+        class="flex-1 text-brand-700 rounded-lg py-1.5 px-2 bg-brand-50 disabled:opacity-50"
       >
         <option value="">All chapters</option>
         {#each chapters as c}

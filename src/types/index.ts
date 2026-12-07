@@ -262,7 +262,7 @@ export interface Passage {
   commented_bible_lvl1: string[];
   pages: string | null;
   note: string | null;
-  explicit_contemp_ref: string;
+  explicit_contemp_ref: string | null;
   biblical_references: Reference[];
   keywords: KeywordRef[];
   part_of_cluster: Ref[];

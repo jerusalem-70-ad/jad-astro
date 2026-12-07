@@ -6,13 +6,13 @@ import Article from '@/components/article.astro';
 import ChartContainer from "@/components/visualisations/bibl-refs/bibl-ref-container.svelte"
 import passagesForBibleRefs from "@/content/data/passagesForBiblRefs.json"
 ---
- <PageLayout title="Biblical Refs Scatter Charts">
-    <Article wide={true} mainTitle="Biblical References Scatter Charts">
+ <PageLayout title="Biblical Refs Explorer">
+    <Article wide={true} mainTitle="Biblical References Explorer">
      <div class="grid gap-2">
 
  
      <About>
-        <ul slot="about" class="px-5 py-2 list-inside  list-disc space-y-1">
+        <ul slot="about" class="px-5 md:py-2 py-0.5 list-inside  list-disc space-y-1">
                 <li>
                     Biblical references (citations) occur in {passagesForBibleRefs.length} passages
                     in the database. These interactive scatter plots show citations on <span class="font-semibold">

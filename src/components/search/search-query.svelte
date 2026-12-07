@@ -13,5 +13,5 @@
   {placeholder}
   value={$filters.query}
   oninput={(e) => setQuery(e.currentTarget.value)}
-  class="p-2 border border-neutral-300 rounded-md w-full bg-white"
+  class="p-2 border-3 border-brand-400 rounded-md w-full bg-white  focus-visible:outline-accent focus-visible:ring-2 focus-visible:ring-yellow-300"
 />

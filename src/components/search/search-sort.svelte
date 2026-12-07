@@ -9,7 +9,7 @@
   <select
     value={$filters.sort}
     onchange={(e) => setSort(e.currentTarget.value as SortKey)}
-    class="p-2 border border-neutral-300 rounded-md bg-white"
+    class="p-2 rounded-lg border border-brand-200 border-l-4 border-l-brand-400 bg-white"
   >
     {#each SORT_OPTIONS as option (option.key)}
       <option value={option.key}>{option.label}</option>
