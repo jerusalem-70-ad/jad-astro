@@ -21,8 +21,7 @@ import ChartNetwork from "@lucide/svelte/icons/chart-network";
 
   export let mode: "card" | "featured" = "featured";
 
-  // JSON imports are typed from their content, so tell TS what they really are
-const data = graphData as unknown as Graph;   // replaces the RawGraph cast
+const data = graphData as unknown as Graph;   
 $dataPassagesGraph = data;
 
   let container: HTMLDivElement;
@@ -142,6 +141,7 @@ $dataPassagesGraph = data;
       falseDatePassages = ids.size - allFilteredNodes;
       highlightNodesByIds(ids);
     });
+    
 
     // Card: only title and count. No d3, no simulation.
     if (mode === "card") return unsubscribe;

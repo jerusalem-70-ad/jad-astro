@@ -62,7 +62,7 @@ const steps = [1, 2, 3];
 <PageLayout title=`passage #${passage.id.toString()}`>
   <ToggleAside title="SEARCH">
   
-      <AsideSearch slot="aside" client:only="svelte" transition:persist />
+    <AsideSearch slot="aside" client:only="svelte" transition:persist mode="detail" />
   
     <Article
       slot="main" wide={true}
@@ -307,7 +307,7 @@ const steps = [1, 2, 3];
             <dd class="pl-5 p-2  bg-brand-50 grid gap-1 justify-items-start">
               
                 {
-                  passage.source_passage.length > 0 ? (<ul class="list-disc list-inside" id="listSources">
+                  passage.source_passage.length > 0 ? (<ul class="list-disc list-inside text-brand-900 font-light text-sm" id="listSources">
                     {passage.source_passage.slice(0, 4).map((source) => (
                         <li>
                           {source.author ? (
@@ -644,10 +644,10 @@ const steps = [1, 2, 3];
           >
             Full text:
           </dt>
-         <dd class="pl-5 p-2 italic ">
+         <dd class="pl-5 p-2 italic text-brand-900">
           <!-- // check if there is a // should be rendered as zeilenmbruch -->
            {passage.text_paragraph
-              ? passage.text_paragraph.split(" // ").map((part, i) => (
+              ? passage.text_paragraph.replace("¶ ", "").split(" // ").map((part, i) => (
                     <>
                       {i > 0 && (
                         <>

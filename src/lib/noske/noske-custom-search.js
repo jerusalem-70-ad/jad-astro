@@ -3,13 +3,18 @@
 import { downloadCsv, downloadHtml } from "@/lib/noske/download-results";
 import { withBasePath } from "@/lib/withBasePath";
 import { fetchPassages } from "@/lib/noske/download-results";
-import {
-  restrictToIds,
-  onFilteredIdsChange,
-  getAllFilteredIds,
-  resetFacetsForNewSearch,
-} from "@/lib/advanced-search.js";
+import { get } from "svelte/store";
+import { filteredIds, resetFilters } from "@/stores/jad_store.ts";
+import { allowedIds } from "@/lib/search/search-state.ts";
 let currentQuery = "";
+
+// true if both lists hold the same ids (null = "no restriction")
+function sameIds(a, b) {
+  if (a === null || b === null) return a === b;
+  if (a.length !== b.length) return false;
+  const set = new Set(b);
+  return a.every((id) => set.has(id));
+}
 
 class CustomNoskeSearch {
   constructor(config) {
@@ -31,8 +36,14 @@ class CustomNoskeSearch {
     this.currentResults = null;
     this.hasSearched = false;
     this.lastQuery = null;
-    onFilteredIdsChange(() => this.handleFacetChange());
-    restrictToIds([]); // force facets empty until the first real NoSketch search
+    this.idToUri = null;
+    this.facetFilteredIds = null; // null = the filters do not restrict anything
+    this.rerunAfter = false;
+
+    allowedIds.set([]); // no passages until the first NoSketch search, so all counts are 0
+    this.unsubscribe = filteredIds.subscribe((ids) =>
+      this.handleFacetChange(ids),
+    );
     this.init();
   }
 
@@ -67,25 +78,38 @@ class CustomNoskeSearch {
         return;
       }
 
-      const isNewQuery = query !== this.lastQuery;
+      // A new query OR a new search type means a new set of allowed passages
+      const queryKey = `${this.searchType}::${query}`;
+      const isNewQuery = queryKey !== this.lastQuery;
       if (isNewQuery) {
-        this.lastQuery = query;
-        this.facetFilteredIds = null; // drop the old search's facet restriction
-        resetFacetsForNewSearch(); // clear checkboxes left over from the previous search
+        this.lastQuery = queryKey;
+        this.facetFilteredIds = null;
+        resetFilters(); // clear the filters left over from the previous search
       }
 
       this.hasSearched = true;
       this.currentPage = page;
       this.showLoading();
 
-      const allowedIds = await this.searchIds(query);
-      restrictToIds(allowedIds); // tells the facets: "only count within these ids"
-      //console.log("Noske allows ids:", allowedIds);
+      let allowed;
+      if (isNewQuery) {
+        allowed = await this.searchIds(query);
+        allowedIds.set(allowed); // tells Typesense: only count within these passages
+      } else {
+        allowed = [...this.idToUri.keys()]; // same query, nothing to ask again
+      }
+
+      // The filters exclude every passage: no need to ask NoSketch
+      if (this.facetFilteredIds && this.facetFilteredIds.length === 0) {
+        this.showNoResults();
+        return;
+      }
+
       try {
         const { data } = await this.search(query, page);
         this.currentResults = data;
         await this.displayResults(data);
-        this.displayStats(data, allowedIds);
+        this.displayStats(data, allowed);
         this.displayPagination(data);
       } catch (error) {
         console.error("Search error:", error);
@@ -93,6 +117,11 @@ class CustomNoskeSearch {
       }
     } finally {
       this.isSearching = false;
+      // a filter changed while we were searching: search again
+      if (this.rerunAfter) {
+        this.rerunAfter = false;
+        this.executeSearch(1);
+      }
     }
   }
 
@@ -265,7 +294,7 @@ class CustomNoskeSearch {
         ` 
        
       <div class="md:flex justify-between gap-1 space-y-1">
-        <dl class="grid grid-cols-2 gap-x-4 ">
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 ">
           <dt class="font-semibold">Title:</dt>
           <dd>${title}${position}</dd>
 
@@ -304,12 +333,29 @@ class CustomNoskeSearch {
 
   //on typsense facets change collect filtered ids
   // run a new noske search
-  async handleFacetChange() {
-    if (!this.hasSearched) return;
-    const filteredIds = await getAllFilteredIds();
-    // console.log("FACET FILTERED IDS:", filteredIds.length, filteredIds); // add this
-    this.facetFilteredIds = filteredIds;
-    await this.executeSearch(this.currentPage);
+  async handleFacetChange(idsSet) {
+    if (!this.hasSearched || !this.idToUri) return;
+
+    // all allowed passages match = the filters restrict nothing
+    const next = idsSet.size >= this.idToUri.size ? null : [...idsSet];
+    if (sameIds(next, this.facetFilteredIds)) return; // e.g. caused by a new query, not by a filter
+
+    this.facetFilteredIds = next;
+
+    if (this.isSearching) {
+      this.rerunAfter = true;
+      return;
+    }
+    await this.executeSearch(1); // new filter = back to page 1
+  }
+
+  showNoResults() {
+    const results = document.getElementById(this.resultsId);
+    if (results) results.innerHTML = "<p>No results found.</p>";
+    const stats = document.getElementById(this.statsId);
+    if (stats) stats.innerHTML = "";
+    const pagination = document.getElementById(this.paginationId);
+    if (pagination) pagination.innerHTML = "";
   }
 
   //for noske need params
@@ -358,14 +404,15 @@ class CustomNoskeSearch {
       .join(" ");
   }
 
-  displayStats(data, allowedIds) {
+  displayStats(data, allowed) {
     const statsContainer = document.getElementById(this.statsId);
     if (!statsContainer) return;
     const totalHits = data.fullsize || 0;
     const displayedHits = data.Lines ? data.Lines.length : 0;
+    const uniquePassages = (this.facetFilteredIds ?? allowed).length;
     statsContainer.innerHTML = `
       <div class="stats">
-        <span>Showing <strong>${displayedHits}</strong> out of <strong>${totalHits}</strong> results (${this.facetFilteredIds?.length ? this.facetFilteredIds?.length : allowedIds.length} unique passages)</span>
+        <span>Showing <strong>${displayedHits}</strong> out of <strong>${totalHits}</strong> results (${uniquePassages} unique passages)</span>
       </div>
     `;
   }

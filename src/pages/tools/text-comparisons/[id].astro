@@ -3,10 +3,13 @@ import PageLayout from "@/layouts/page-layout.astro";
 import passages from "@/content/data/passages.json";
 import Article from "@/components/article.astro";
 import type { Passage } from "@/types";
-import PassageCard from "@/components/passage-card.astro";
+import PassageCard from "@/components/passage-card.svelte";
 import CompareCard from "@/components/compare-card.svelte";
 import AsideSearch from "@/components/aside-search.svelte";
-import ToggleAside from "@/components/toggle-aside.astro"
+import ToggleAside from "@/components/toggle-aside.astro";
+
+import ChronologicalTree from "@/components/visualisations/chronological-tree.astro";
+
 
 
 export async function getStaticPaths() {
@@ -19,23 +22,35 @@ export async function getStaticPaths() {
 
 const { data: passage } = Astro.props;
 
-
-// pull full passage sources and derivatives
-
-const sources = passages.filter((p) => passage.source_passage?.some((source) => source.id === p.id))
-.map((p) => ({
+// keep only the fields the card needs
+type SlimInput = Pick<
+  Passage,
+  "id" | "jad_id" | "work" | "position_in_work" | "text_paragraph"
+>;
+const toSlim = (p: SlimInput) => ({
   id: p.id,
   jad_id: p.jad_id,
+  work: p.work,
+  position_in_work: p.position_in_work,
   text_paragraph: p.text_paragraph,
-  work: p.work,}));
+});
 
-const usedBy = Object.values(passages).filter((item) =>
-  item.source_passage.some((source) => source.id === passage.id)
-);
+const sources = passages
+  .filter((p) => passage.source_passage?.some((source) => source.id === p.id))
+  .map(toSlim);
+
+const usedBy = Object.values(passages)
+  .filter((item) => item.source_passage?.some((source) => source.id === passage.id))
+  .map(toSlim);
+
+const slimPassage = toSlim(passage);
+// pull full passage sources and derivatives
+
 
 const shortTitle = passage.work?.[0]?.author?.length > 0
                         ? `(#${passage.id}) ${passage.work?.[0]?.author[0]?.name}: ${passage.work?.[0]?.title}`
                         : `(#${passage.id}) ${passage.work?.[0]?.title || "N/A"}`;
+
 
 ---
 
@@ -43,21 +58,31 @@ const shortTitle = passage.work?.[0]?.author?.length > 0
      
  <ToggleAside title="SEARCH">
   
-      <AsideSearch slot="aside" client:only="svelte" transition:persist />
+      <AsideSearch slot="aside" client:only="svelte" transition:persist mode="comparison"/>
   
     <Article slot="main" mainTitle= {`Text Comparisons for Passage ${shortTitle}`} wide={true}>
       <p class="text-sm text-neutral-700 mb-4">
         This page shows the text of a passage and its sources and derivatives, as recorded in 
         the database. In the left sidebar, you can search for passages by author or work title. </p>
-    <div class="w-full mx-auto grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3 items-start">
+     {passage.transmission_graph && (
+      <details name="extraPanel">
+      <summary
+        class="rounded-md py-2 px-4 bg-brand-400 text-brand-100 hover:bg-brand-700 hover:text-brand-50 transition cursor-pointer mb-4 select-none"
+      >
+        Transmission Graph
+      </summary>
+      <ChronologicalTree transmissionGraph={passage.transmission_graph} height={600} />     
+    </details>
+      )}
+        <div class="w-full mx-auto grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3 items-start">
         {sources.length > 0 && (
             sources.map((sourceP) => (
-            <PassageCard passage={sourceP} type="source" />
+            <PassageCard client:only="svelte" passage={sourceP} type="source" />
         )))}
-        <PassageCard passage={passage} type="main" />
+        <PassageCard client:only="svelte"  passage={slimPassage} type="main" />
         {usedBy.length > 0 && (
             usedBy.map((usedP) => (
-                <PassageCard passage={usedP} type="derivative" />
+                <PassageCard  client:only="svelte" passage={usedP} type="derivative" />
             ))           
         )}
     </div>

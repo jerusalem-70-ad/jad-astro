@@ -19,22 +19,23 @@ export interface GraphNode {
   y?: number;
 }
 
-// Link between nodes
-export interface GraphLink {
+// graph link in passages.json
+export interface GLink {
   source: number;
   target: number;
   depth?: number;
   type?: string;
 }
 
-export interface GLink {
+// graph link in passage-graph
+export interface GraphLink {
   source: string;
   target: string;
 }
 
 export interface Graph {
   nodes: GraphNode[];
-  links: GLink[];
+  links: GraphLink[];
 }
 
 // Complete graph structure for passages.json
@@ -42,7 +43,7 @@ export interface TransmissionGraph {
   id: number;
   graph: {
     nodes: GraphNode[];
-    links: GraphLink[];
+    links: GLink[];
   };
   metadata: {
     ancestorCount: number;
@@ -262,7 +263,7 @@ export interface Passage {
   commented_bible_lvl1: string[];
   pages: string | null;
   note: string | null;
-  explicit_contemp_ref: string;
+  explicit_contemp_ref: string | null;
   biblical_references: Reference[];
   keywords: KeywordRef[];
   part_of_cluster: Ref[];
@@ -369,4 +370,11 @@ export interface PassageForBiblRefs {
   biblRefs: string[];
   genre: string;
   cluster: { value: string; dateFrom: string }[];
+}
+
+export interface PassageForBiblComm {
+  jad_id: string;
+  workTitle: string;
+  bible_comm_lvl0: string;
+  bible_comm_lvl1: string;
 }

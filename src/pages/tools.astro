@@ -20,7 +20,7 @@ import ToolsCard from "@/components/ui/ToolCard.astro";
                     titleCard="Visualisation Dashboard"
                     href="/tools/dashboard"
                     icon="layout-dashboard"
-                    what="Explore the corpus through interactive timelines, graphs, heatmaps, and distribution charts all connected to one filter panel."
+                    what="Explore the corpus through interactive graph and distribution charts all connected to one filter panel."
                     why="Reveal patterns, trends, and relationships that may be difficult to identify in tabular data."
                     how="Apply filters from the side panel and explore the interactive visualisations. 
                     Hover and click for details or download the visualisation."
@@ -33,7 +33,7 @@ import ToolsCard from "@/components/ui/ToolCard.astro";
                     what="An interactive scatter plot showing which passages cite a chosen chapter of the Bible."
                     why="See at a glance which verses were cited most, in which centuries, and in which kinds of texts. Patterns that are hard to spot in a list, such as a verse that becomes popular in a particular period or genre, become visible."
                     how="Select a biblical book, then a chapter."
-                    questions="Which verses of a chapter attract the most citations? Do certain genres cite a book more than others? How does the use of a passage change over the centuries?"
+                    questions="Which books, chapters and verses attract the most citations? Do certain genres cite a book more than others? How does the use of a passage change over the centuries?"
                 />
                <ToolsCard
                     titleCard="Biblical Commentaries Explorer"
@@ -47,11 +47,20 @@ import ToolsCard from "@/components/ui/ToolCard.astro";
                 <ToolsCard
                     titleCard="Keywords Heatmap"
                     href="/tools/keywords-heatmap"
-                    icon="table"
-                    what="Distribution of keywords across centuries."
-                    why="See in a glance which topics were more frequent in different periods."
+                    icon="chart-gantt"
+                    what="Distribution of keywords across centuries or clusters."
+                    why="See in a glance which topics were more frequent in different periods or clusters."
+                    how="Switch the mode between 'absolute' and 'percentage per century/cluster' to compare raw numbers with relative frequency."
+                    questions="In which century / in which cluster does the keyword 'Exodus' appear most often?"
+                    />
+                 <ToolsCard
+                    titleCard="Liturgical Heatmap"
+                    href="/tools/liturgical-heatmap"
+                    icon="square-chart-gantt"
+                    what="A heat map that shows how many passages relate to a particular liturgical feast."
+                    why="See in a glance the frequency of passages realted to a feast in different periods."
                     how="Switch the mode between 'absolute' and 'percentage per century' to compare raw numbers with relative frequency."
-                    questions="In which century does the keyword 'Exodus' appear most often?"
+                    questions="During which century was the Roman conquest most frequently referenced in connection with the feast of Advent?"
                     />
                 <ToolsCard
                     titleCard="Text Comparison"
@@ -62,15 +71,7 @@ import ToolsCard from "@/components/ui/ToolCard.astro";
                     how="Search for a passage and display its source or derivative texts as recorded in the database. Additional passages can be added for comparison."
                     questions="How was a narrative adapted by later authors? Which passages share the same source?"
                 />
-                <ToolsCard
-                    titleCard="Similarity Graph"
-                    href="/tools/ai-graph"
-                    icon="bot"
-                    what="Explore AI-assisted similarity relationships between passages."
-                    why="Identify passages that may be textually or thematically related beyond manually established connections."
-                    how="Search for a passage identifier and inspect the pre-calculated similarity network."
-                    questions="Which passages are most similar to a given text? Are there previously unnoticed relationships?"
-                />
+              
 				<ToolsCard
                     titleCard="Advanced Search"
                     href="/search"

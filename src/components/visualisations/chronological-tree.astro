@@ -26,11 +26,11 @@ const { transmissionGraph, height = 500} = Astro.props;
 <script>
   import * as echarts from "echarts";
   import { withBasePath } from "@/lib/withBasePath";
-  import type { GraphNode, GraphLink } from "@/types";
+  import type { GraphNode, GLink } from "@/types";
 
   interface GraphData {
   nodes: GraphNode[];
-  links: GraphLink[];
+  links: GLink[];
 }
 
  document.addEventListener("astro:page-load", () => {

@@ -5,7 +5,7 @@ import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 ---
 
-<header class="md:sticky top-0 bg-brand-800 min-w-full z-50">
+<header class="lg:sticky top-0 bg-brand-800 min-w-full z-50">
   <div
     class="w-full p-3 md:px-8 grid grid-cols-[1fr_auto] gap-4 md:gap-8 justify-between"
   >
@@ -69,13 +69,13 @@ import { Icon } from "astro-icon/components";
       />
     </button>
 
-    <ul
-      class="absolute right-0 top-full hidden w-48 rounded-md bg-brand-800 p-3 grid gap-1 border border-brand-600 shadow-xl/30 list-outside"
+     <ul
+      class="absolute left-0 top-full hidden w-xs rounded-md space-y-1.5 bg-brand-800 p-5 border border-brand-600 shadow-xl/30"
       data-dropdown-menu
-    >      
+    >  
       <li>
         <NavLink
-          class="block w-full p-2 hover:text-brand-200 hover:underline underline-offset-4"
+          class="hover:text-brand-200 hover:underline underline-offset-4"
           href="/data/passages"
         >
           Passages
@@ -84,7 +84,7 @@ import { Icon } from "astro-icon/components";
 
       <li>
         <NavLink
-          class="block w-full p-2 hover:text-brand-200 hover:underline underline-offset-4"
+          class="hover:text-brand-200 hover:underline underline-offset-4"
           href="/data/works"
         >
           Works
@@ -93,7 +93,7 @@ import { Icon } from "astro-icon/components";
 
       <li>
         <NavLink
-          class="block w-full p-2 hover:text-brand-200 hover:underline underline-offset-4"
+          class="hover:text-brand-200 hover:underline underline-offset-4"
           href="/data/authors"
         >
           Authors
@@ -102,7 +102,7 @@ import { Icon } from "astro-icon/components";
 
       <li>
         <NavLink
-          class="block w-full p-2 hover:text-brand-200 hover:underline underline-offset-4"
+          class="hover:text-brand-200 hover:underline underline-offset-4"
           href="/data/manuscripts"
         >
           Manuscripts
@@ -111,7 +111,7 @@ import { Icon } from "astro-icon/components";
 
       <li>
         <NavLink
-          class="block w-full p-2 hover:text-brand-200 hover:underline underline-offset-4"
+          class="hover:text-brand-200 hover:underline underline-offset-4"
           href="/data/keywords"
         >
           Keywords
@@ -120,7 +120,7 @@ import { Icon } from "astro-icon/components";
 
       <li>
         <NavLink
-          class="block w-full p-2 hover:text-brand-200 hover:underline underline-offset-4"
+          class="hover:text-brand-200 hover:underline underline-offset-4"
           href="/data/clusters"
         >
           Clusters
@@ -129,7 +129,7 @@ import { Icon } from "astro-icon/components";
 
       <li>
         <NavLink
-          class="block w-full p-2 hover:text-brand-200 hover:underline underline-offset-4"
+          class="hover:text-brand-200 hover:underline underline-offset-4"
           href="/data/liturgical-refs"
         >
           Liturgical references
@@ -138,7 +138,7 @@ import { Icon } from "astro-icon/components";
 
       <li>
         <NavLink
-          class="block w-full p-2 hover:text-brand-200 hover:underline underline-offset-4"
+          class="hover:text-brand-200 hover:underline underline-offset-4"
           href="/data/biblical-refs"
         >
           Biblical references
@@ -165,82 +165,61 @@ import { Icon } from "astro-icon/components";
     </button>
  
         <ul
-      class="absolute right-0 top-full hidden w-lg rounded-md bg-brand-800 p-3 grid grid-cols-2 gap-3 border border-brand-600 shadow-xl/30 list-outside"
+      class="absolute left-0 top-full hidden w-xs rounded-md space-y-1.5 bg-brand-800 p-5 border border-brand-600 shadow-xl/30"
       data-dropdown-menu
     >
-    <li class="col-span-2 justify-self-center">
+    <li>
           
           <NavLink
-            class="block w-full hover:underline underline-offset-4 hover:text-brand-200 p-1"
+            class="hover:underline underline-offset-4 hover:text-brand-200"
             href="/tools">Tools Overview</NavLink
           >
         </li>
-        <li>
-          <ul class="list-disc space-y-0.5">
-            <header >Visualisations:</header>
-            <hr/>
-         
-            <li class="ml-6 text-base">              
-              <NavLink
-                class="block w-full hover:underline underline-offset-4 hover:text-brand-200"
-                href="/tools/dashboard">Dashboard</NavLink
-              >
-            </li>
-            <li class="ml-6 text-base">
-              <NavLink
-              class="block w-full hover:underline underline-offset-4 hover:text-brand-200"
-              href="/tools/biblical-refs">Biblical references scatter chart</NavLink
-                    >
-            </li>
-            <li class="ml-6 text-base">
-              <NavLink
-              class="block w-full hover:underline underline-offset-4 hover:text-brand-200"
-              href="/tools/biblical-commentaries">Biblical commentaries table</NavLink
-                    >
-            </li>
-            <li class="ml-6 text-base">
-              <NavLink
-              class="block w-full hover:underline underline-offset-4 hover:text-brand-200"
-              href="/tools/keywords-heatmap">Keywords Heatmap</NavLink
-                    >
-            </li>
-            <li class="ml-6 text-base">
-              <NavLink
-              class="block w-full hover:underline underline-offset-4 hover:text-brand-200"
-              href="/tools/liturgical-heatmap">Liturgical Heatmap</NavLink
-                    >
-            </li>
-            <li class="ml-6 text-base">
-              <NavLink
-              class="block w-full hover:underline underline-offset-4 hover:text-brand-200"
-              href="/tools/explore">Patterns</NavLink
-                    >
-            </li>
-         </ul>
+        <li>              
+          <NavLink
+            class="hover:underline underline-offset-4 hover:text-brand-200"
+            href="/tools/dashboard">Dashboard</NavLink
+          >
         </li>
-       
-          <ul class="list-disc space-y-0.5">
-            <header>Text Analysis:</header>
-            <hr/>
-          <li class="ml-6 text-base">
+        <li>
+          <NavLink
+          class="hover:underline underline-offset-4 hover:text-brand-200"
+          href="/tools/biblical-refs">Biblical references explorer</NavLink
+                >
+        </li>
+        <li>
+          <NavLink
+          class="hover:underline underline-offset-4 hover:text-brand-200"
+          href="/tools/biblical-commentaries">Biblical commentaries table</NavLink
+                >
+        </li>
+        <li>
+          <NavLink
+          class="hover:underline underline-offset-4 hover:text-brand-200"
+          href="/tools/keywords-heatmap">Keywords Heatmap</NavLink
+                >
+        </li>
+        <li>
+          <NavLink
+          class="hover:underline underline-offset-4 hover:text-brand-200"
+          href="/tools/liturgical-heatmap">Liturgical Heatmap</NavLink
+                >
+        </li>
+        
+         
+          <li>
             <NavLink
-              class="block w-full hover:underline underline-offset-4 hover:text-brand-200"
+              class="hover:underline underline-offset-4 hover:text-brand-200"
               href="/tools/text-comparisons">Text comparison</NavLink
                     >
           </li>
-          <li class="ml-6 text-base">
-            <NavLink
-              class="block w-full hover:underline underline-offset-4 hover:text-brand-200"
-              href="/tools/ai-graph">AI text comparison</NavLink
-                    >
-          </li>
-            <li class="ml-6 text-base">
+        
+            <li>
               <NavLink reload
-              class="block w-full hover:underline underline-offset-4 hover:text-brand-200"
+              class="hover:underline underline-offset-4 hover:text-brand-200"
               href="/linguistic-search">Linguistic search</NavLink
                       >
             </li>
-           </ul>
         </ul>
       </li>
        <li class="relative group" data-dropdown>
@@ -260,31 +239,31 @@ import { Icon } from "astro-icon/components";
       />
     </button>
  
-        <ul
-      class="absolute right-0 top-full hidden w-48 rounded-md bg-brand-800 p-3 grid gap-1 border border-brand-600 shadow-xl/30 list-outside"
+         <ul
+      class="absolute left-0 top-full hidden w-64 rounded-md space-y-1.5 bg-brand-800 p-5 border border-brand-600 shadow-xl/30"
       data-dropdown-menu
     >
           <li>
             <NavLink
-              class="block w-full hover:underline underline-offset-4 hover:text-brand-200 p-2"
+              class="hover:underline underline-offset-4 hover:text-brand-200"
               href="/about/project">About the project</NavLink
             >
           </li>
           <li>
             <NavLink
-              class="block w-full hover:underline underline-offset-4 hover:text-brand-200 p-2"
-              href="/about/technical">Technical realisation</NavLink
+              class="hover:underline underline-offset-4 hover:text-brand-200"
+              href="/about/technical">Technical implementation</NavLink
             >
           </li>
           <li>
             <NavLink
-              class="block w-full hover:underline underline-offset-4 hover:text-brand-200 p-2"
+              class="hover:underline underline-offset-4 hover:text-brand-200"
               href="/about/oai-pmh">OAI-PMH Interface</NavLink
             >
           </li>
            <li>
              <NavLink
-              class="block w-full hover:underline underline-offset-4 hover:text-brand-200 p-2"
+              class="hover:underline underline-offset-4 hover:text-brand-200"
               href="/about/faqs">FAQs</NavLink
                        >
            </li>
@@ -357,30 +336,51 @@ import { Icon } from "astro-icon/components";
         <li>
           <NavLink
                 class="px-3 text-brand-50"
+                href="/tools/dashboard">Dashboard</NavLink
+              >
+        </li>
+        <li>
+          <NavLink
+                class="px-3 text-brand-50"
                 href="/tools/ai-graph">Text comparison</NavLink
               >
         </li>
         <li>
           <NavLink
                 class="px-3 text-brand-50"
-                href="/tools/ai-graph">AI similarity graph</NavLink
+                href="/tools/biblical-refs">Biblical references explorer</NavLink
               >
         </li>
-    <li>
-      <NavLink class="px-3 text-brand-50" href="/tools/explore"
-      >Patterns</NavLink
-      >
-    </li>
-     <li>
-      <NavLink class="px-3 text-brand-50" href="/tools/biblical-refs"
-      >Biblical references scatter chart</NavLink
-      >
-    </li>
-     <li>
-      <NavLink class="px-3 text-brand-50" href="/tools/biblical-commentaries"
-      >Biblical commentaries table</NavLink
-      >
-    </li>
+        <li>
+          <NavLink
+                class="px-3 text-brand-50"
+                href="/tools/biblical-commentaries">Biblical commentaries table</NavLink
+              >
+        </li>
+        <li>
+          <NavLink
+                class="px-3 text-brand-50"
+                href="/tools/keywords-heatmap">Keywords Heatmap</NavLink
+              >
+        </li>
+        <li>
+          <NavLink
+                class="px-3 text-brand-50"
+                href="/tools/liturgical-heatmap">Liturgical Heatmap</NavLink
+              >
+        </li>
+         <li>
+          <NavLink
+                class="px-3 text-brand-50"
+                href="/tools/text-comparisons">Text comparison</NavLink
+              >
+        </li>
+         <li>
+          <NavLink
+                class="px-3 text-brand-50"
+                 href="/linguistic-search">Linguistic search</NavLink
+              >
+        </li>
     
     <li>
       <NavLink

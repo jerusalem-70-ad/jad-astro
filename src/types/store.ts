@@ -1,3 +1,4 @@
+import type { SortKey } from "@/lib/search/sort-config";
 export type FilterOperator = "AND" | "OR";
 
 // What the user can pick in the UI. NOT is not an operator in the store:
@@ -18,7 +19,8 @@ export type OperatorKey =
   | "manuscripts"
   | "connectedness"
   | "status"
-  | "clusters";
+  | "clusters"
+  | "comm_bible";
 
 export interface DateRange {
   from: number | null; // null = no lower limit
@@ -35,6 +37,7 @@ export interface Filters {
   century: string[];
   lit_ref: string[];
   bibl_ref: string[];
+  comm_bible: string[];
   manuscripts: string[];
   rec_id: string[];
   clusters: string[];
@@ -43,6 +46,7 @@ export interface Filters {
 
   // other filters
   query: string;
+  sort: SortKey;
   dateRange: DateRange;
 
   // OR / AND for each list field
@@ -56,3 +60,5 @@ export interface Filters {
 export type ListKey = {
   [K in keyof Filters]: Filters[K] extends string[] ? K : never;
 }[keyof Filters];
+
+export type FilterKey = ListKey | "dateRange";

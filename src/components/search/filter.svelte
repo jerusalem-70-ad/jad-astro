@@ -1,14 +1,14 @@
 <script lang="ts">
 import { filters, toggleValue, setMode } from "@/stores/jad_store.ts";
+import FilterModes from "@/components/search/filter-modes.svelte";
 import type { FilterMode, OperatorKey } from "@/types/store";
 import FilterPanel from "@/components/search/filter-panel.svelte";
-
 
 export let title: string;
 export let items: { name: string }[];
 export let counts: Record<string, number> = {};
 export let field: OperatorKey; // which filter field to update
-export let modes: FilterMode[] = ["OR", "AND", "NOT"]; // which buttons to show; [] = none
+export let modes : FilterMode[] = []; // which buttons to show; [] = none
 export let help: string = "";
 export let searchable: boolean = true;
 
@@ -28,8 +28,7 @@ $: {
 // A Set makes "is this selected?" fast, and .has() reads nicely
 $: selected = new Set($filters[field]);
 
-// One value that describes the buttons: "OR" | "AND" | "NOT"
-$: mode = $filters.excludes[field] ? "NOT" : $filters.operators[field];
+
 
 // ---------- What is shown ----------
 $: filteredItems = items
@@ -113,24 +112,6 @@ function showLess() {
         {/if}
       </div>
 
-      {#if modes.length > 0}
-        <div class="flex gap-1 justify-end place-items-center">
-          <span>{modes.length > 1 ? "Searching mode:" : "Filter:"}</span>
-          {#each modes as m (m)}
-            <button
-              type="button"
-              aria-pressed={mode === m}
-              class={`px-2 py-1 rounded text-xs border cursor-pointer ${
-                mode === m
-                  ? "bg-brand-600 text-white border-brand-600"
-                  : "bg-white border-neutral-300"
-              }`}
-              on:click={() => setMode(field, m)}
-            >
-              {m}
-            </button>
-          {/each}
-        </div>
-      {/if}
+     <FilterModes {field} {modes} />
     </div>
 </FilterPanel>

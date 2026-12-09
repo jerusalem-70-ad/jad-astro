@@ -1,8 +1,11 @@
 <script lang="ts">
   import { withBasePath } from "@/lib/withBasePath";
   import {NOVA_VULGATA_ORDER} from "@/lib/search/utils.js";
+  import {type PassageForBiblComm} from "@/types/index"
 
-  let { passagesForBibleComm } = $props();
+  let { passagesForBibleComm } : {passagesForBibleComm: PassageForBiblComm[]} = $props();
+
+
 
   // Step 1: group by Bible book. Map.groupBy needs Node 21+.
   const byBook = Map.groupBy(passagesForBibleComm, (p) => p.bible_comm_lvl0);
@@ -49,14 +52,14 @@
   detail page. If a commentary has several passages on the same chapter, there are several X's.
     </p>
   </div>
-  <div class="flex flex-col gap-4 items-start min-w-0">
+  <div class="flex flex-col gap-4 items-start min-w-0 md:text-lg">
     <div class="border border-gray-300 rounded-lg pl-2 pr-1 py-1 flex items-center gap-2 bg-brand-500/70">
       <label for="bible-select"
-      class="text-white font-semibold text-xl">
+      class="text-white font-semibold ">
           Bible Book
         </label>
         <select id="bible-select" bind:value={selected}
-        class="flex-1 text-brand-700 text-lg font-mono font-semibold rounded-lg py-1.5 px-2 bg-brand-50">
+        class="flex-1 text-brand-700 font-mono font-semibold rounded-lg py-1.5 px-2 bg-brand-50">
           {#each books as b}
             <option value={b}>{b}</option>
           {/each}
@@ -66,26 +69,15 @@
        <table>
        <thead>
           <tr>
-            <th class="corner sticky top-0 left-0 z-30 h-12 min-w-72 border-r border-b border-neutral-400 bg-brand-700 text-brand-50">
-              <!-- diagonal line to split header -->
-              <svg
-                class="absolute inset-0 h-full w-full"
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <line
-                  x1="0" y1="0" x2="100" y2="100"
-                  stroke="#a3a3a3"
-                  stroke-width="1"
-                  vector-effect="non-scaling-stroke"
-                />
-              </svg>
-              <span class="absolute top-1 right-2 text-sm">Chapter</span>
-              <span class="absolute bottom-1 left-2 text-sm">Commentary</span>
+            <th class="md:sticky top-0 left-0 z-30 h-12 min-w-72 border-r border-b border-neutral-400 
+            bg-brand-700 bg-[linear-gradient(to_top_right,transparent_calc(50%-0.5px),#a3a3a3_calc(50%-0.5px),#a3a3a3_calc(50%+0.5px),transparent_calc(50%+0.5px))] p-0 text-brand-50">
+              <div class="grid h-12 text-sm">
+                <span class="self-start justify-self-end pt-1 pr-2">Chapter</span>
+                <span class="self-end justify-self-start pb-1 pl-2">Commentary</span>
+              </div>
             </th>
             {#each matrix.chapters as ch}
-              <th class="sticky top-0 z-20 min-w-16 border-r border-b border-neutral-400 bg-brand-350 text-white">
+              <th class="md:sticky top-0 z-20 min-w-16 border-r border-b border-neutral-400 bg-brand-350 text-white">
                 {selected} {ch}
               </th>
             {/each}
@@ -94,7 +86,7 @@
         <tbody>
           {#each [...matrix.works] as [title, cells]}
             <tr>
-              <th scope="row" class="sticky left-0 bg-brand-100 font-medium border border-neutral-400 text-brand-800 py-0.5 px-1 min-w-72 text-left"
+              <th scope="row" class="md:sticky left-0 bg-brand-100 font-medium border border-neutral-400 text-brand-800 py-0.5 px-1 min-w-72 text-left"
               title={title}>{title.length > 50 ? `${title.slice(0,50)} ...`: title}</th>
               {#each matrix.chapters as ch}
                 <td class="border border-neutral-400 py-0.5 px-1 text-center text-brand-800">

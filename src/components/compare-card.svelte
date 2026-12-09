@@ -1,13 +1,21 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { tick } from "svelte";
   import {withBasePath} from "@/lib/withBasePath.js";
+import PassageCard from "@/components/passage-card.svelte"
+
+interface PassageData {
+  id: number,
+  jad_id: string,
+  work: {title: string, author: string}[],
+  position_in_work: string,
+  text_paragraph: string
+}
 
   
-  let selectedPassages = [];
+  let selectedPassages : PassageData[] = [];
   let inputId = "";
-  let selected = null;
   let loading = false;
-  let error = null;
+  let error : string | null = null;
   let statusMessage = ""
   
 
@@ -17,7 +25,8 @@ async function findPassageById(id: string) {
     if (!response.ok) {
       throw new Error("Passage not found");
     }
-    return await response.json();
+    const data : PassageData = await response.json();
+return data;
   } 
   catch (error) {
     console.error("Error fetching passage:", error);
@@ -38,24 +47,34 @@ async function findPassageById(id: string) {
   }
 
   const foundPassage = await findPassageById(inputIdTrimmed);
-    if (foundPassage) {
-      selectedPassages = [...selectedPassages, foundPassage];
-      statusMessage = `Passage ${foundPassage.id} added.`;
-       await tick(); //  wait for DOM update
-     const card = document.getElementById(`card-${foundPassage.id}`);
-const link = card?.querySelector("h2 a");
 
-link?.focus();
-      inputId = "";
-      error = null;
-    } else {
-      error = "Passage not found.";
-      statusMessage = `Passage ${inputIdTrimmed} not found.`;
-    }
+  if (!foundPassage) {
+    error = "Passage not found.";
+    statusMessage = `Passage ${inputIdTrimmed} not found.`;
     loading = false;
+    return;
+  }
+
+ if (selectedPassages.some((p) => p.id === foundPassage.id)) {
+  error = `Passage ${foundPassage.id} is already added.`;
+  statusMessage = error;
+  loading = false;
+  return; // stop here, don't add it again
+}
+
+    selectedPassages = [...selectedPassages, foundPassage];
+    statusMessage = `Passage ${foundPassage.id} added.`;
+    error = null;
+    inputId = "";
+    loading = false;
+
+    await tick(); // wait for the DOM to update
+    document.getElementById(`card-${foundPassage.id}`)
+      ?.querySelector<HTMLAnchorElement>("h2 a")
+      ?.focus();
   };  
 
-  function removePassage(id: string) {
+  function removePassage(id: number) {
     selectedPassages = selectedPassages.filter(p => p.id !== id);
     statusMessage = `Passage ${id} removed.`;
   }
@@ -88,34 +107,14 @@ link?.focus();
 </p>
  <div class="w-full grid grid-cols-[repeat(auto-fit,minmax(400px,1fr))] gap-3 items-start">
       {#each selectedPassages as passage}    
-      <div id="card-{passage.id}" class={`grid gap-4 border border-neutral-300 rounded-md bg-brand-50`} >
-        <h2 class="text-lg text-brand-50 bg-brand-650 p-4 flex justify-between">
-            <a
-            href={`${withBasePath(`/tools/text-comparisons/${passage.jad_id}`)}`}
-            class="font-semibold underline underline-offset-4 hover:text-brand-200 transition"
-            title="Show comparison for this passage"
-            >
-            (#{passage.id})
-            {passage.work?.[0]?.author
-                ? `${passage.work[0].author}: ${passage.work[0].title} (${passage.position_in_work})`
-                : passage.work?.[0]?.title || "N/A"}
-            </a>
+      <div id="card-{passage.id}" class={`grid `} >
+        
+            <PassageCard  passage={passage} />
             <button onclick={() => removePassage(passage.id)}
-                class="font-bold cursor-pointer">
-              <span>✕</span><span class="sr-only">Remove passage</span>
+                class="bg-brand-650 text-brand-50 px-3 py-2 font-bold cursor-pointer rounded-b-md">
+              <span>Remove passage ✕</span>
             </button>
-        </h2>
-    
-        <div class="text-brand-700 italic p-4 max-h-[500px] overflow-y-auto">
-            {passage.text_paragraph || "No text available."}
-        </div>
-    
-        <a
-            href={`${withBasePath(`/data/passages/${passage.jad_id}`)}`}
-            class="text-brand-600 underline underline-offset-4 decoration-dotted pb-3 pr-3 justify-self-end font-small hover:text-brand-950  transition"
-        >
-            See passage details
-        </a>
+       
     </div>
     {/each}
 </div>

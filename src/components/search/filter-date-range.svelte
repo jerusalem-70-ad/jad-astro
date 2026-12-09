@@ -1,71 +1,98 @@
 <script lang="ts">
-  import { filters } from "@/stores/jad_store.ts";
-  import type { DateRange } from "@/types/store";
+  import { filters, setDateRange } from "@/stores/jad_store.ts";
   import FilterPanel from "@/components/search/filter-panel.svelte";
 
+  let {
+    title = "Year range",
+    help = "",
+    min = 70,
+    max = 1600,
+  }: { title?: string; help?: string; min?: number; max?: number } = $props();
 
-  export let title: string = "";
-  export let min: number = 70;
-  export let max: number = 1600;
+  let from = $state<number | null>(null); // what the user is typing
+  let to = $state<number | null>(null);
 
-  let from: number | null = null; // what the user is typing
-  let to: number | null = null;
+  // Keep the inputs in sync with the store (Reset button, chip "x", ...).
+  // These two only change when the DATE RANGE changes, not on any other filter,
+  // so typed but unapplied numbers are not wiped by a click somewhere else.
+  const storedFrom = $derived($filters.dateRange.from);
+  const storedTo = $derived($filters.dateRange.to);
 
-  export let help: string =""
+  $effect(() => {
+    from = storedFrom;
+    to = storedTo;
+  });
 
   // An empty number input can be null OR undefined, so normalise it
   const asNumber = (v: unknown) =>
     typeof v === "number" && Number.isFinite(v) ? v : null;
 
-  // Keep inputs in sync with the store (Reset button, chip "x", etc.)
-  let lastSynced = "";
-  function syncFromStore(range: DateRange) {
-    const key = `${range.from}|${range.to}`;
-    if (key === lastSynced) return; // another filter changed, ignore
-    lastSynced = key;
-    from = range.from;
-    to = range.to;
-  }
-  $: syncFromStore($filters.dateRange);
-
-  $: start = asNumber(from);
-  $: end = asNumber(to);
-  $: error =
+  const start = $derived(asNumber(from));
+  const end = $derived(asNumber(to));
+  const error = $derived(
     start !== null && end !== null && start > end
       ? "'To year' must not be smaller than 'From year'."
-      : "";
+      : "",
+  );
 
-  function apply() {
+  function apply(event: SubmitEvent) {
+    event.preventDefault();
     if (error) return;
-    filters.update((f) => ({ ...f, dateRange: { from: start, to: end } }));
+    setDateRange({ from: start, to: end });
   }
 
   function clear() {
     from = null;
     to = null;
-    filters.update((f) => ({ ...f, dateRange: { from: null, to: null } }));
+    setDateRange({ from: null, to: null });
   }
 </script>
+
 <FilterPanel {title} {help}>
+  <form class="mt-2 flex flex-col gap-2" onsubmit={apply}>
+    <div class="flex gap-2">
+      <label class="sr-only" for="date-from">From year</label>
+      <input
+        id="date-from"
+        type="number"
+        {min}
+        {max}
+        step="1"
+        placeholder="800"
+        bind:value={from}
+        class="p-2 border border-neutral-300 rounded-md w-full bg-white"
+      />
 
-    <form class="mt-2 flex flex-col gap-2" on:submit|preventDefault={apply}>
-      <div class="flex gap-2">
-        <label class="sr-only" for="date-from">From year</label>
-        <input id="date-from" type="number" {min} {max} step="1" placeholder="800"
-          bind:value={from} class="p-2 border border-neutral-300 rounded-md w-full bg-white" />
+      <label class="sr-only" for="date-to">To year</label>
+      <input
+        id="date-to"
+        type="number"
+        {min}
+        {max}
+        step="1"
+        placeholder="1200"
+        bind:value={to}
+        class="p-2 border border-neutral-300 rounded-md w-full bg-white"
+      />
+    </div>
 
-        <label class="sr-only" for="date-to">To year</label>
-        <input id="date-to" type="number" {min} {max} step="1" placeholder="1200"
-          bind:value={to} class="p-2 border border-neutral-300 rounded-md w-full bg-white" />
-      </div>
+    {#if error}<p class="text-red-600" role="alert">{error}</p>{/if}
 
-      {#if error}<p class="text-red-600" role="alert">{error}</p>{/if}
-
-      <div class="flex gap-2">
-        <button type="submit" disabled={!!error}
-          class="px-3 py-1.5 rounded-md bg-brand-700 text-white disabled:opacity-50">Apply</button>
-        <button type="button" on:click={clear}
-          class="px-3 py-1.5 rounded-md border border-neutral-300 bg-white">Clear</button>
-      </div>
-    </form>
+    <div class="flex gap-2">
+      <button
+        type="submit"
+        disabled={!!error}
+        class="px-3 py-1.5 rounded-md bg-brand-700 text-white disabled:opacity-50"
+      >
+        Apply
+      </button>
+      <button
+        type="button"
+        onclick={clear}
+        class="px-3 py-1.5 rounded-md border border-neutral-300 bg-white"
+      >
+        Clear
+      </button>
+    </div>
+  </form>
 </FilterPanel>

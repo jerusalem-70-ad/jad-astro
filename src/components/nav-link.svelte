@@ -17,7 +17,6 @@
   href={pathname}
   target={isExternal ? '_blank' : undefined}
   rel={isExternal ? 'noopener noreferrer' : undefined}
-  class="text-brand-900 underline underline-offset-2 hover:text-brand-600"
 >
   {@render rest.children?.()}
 </a>

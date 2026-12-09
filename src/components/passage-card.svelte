@@ -1,57 +1,80 @@
 <script lang="ts">
-import { onMount } from "svelte";
-import { withBasePath } from "@/lib/withBasePath.js";
-import { selectedJadId } from "@/stores/jad_store.ts";
-
-import {dataPassagesGraph} from "@/stores/jad_store.ts";
-
-const data = $dataPassagesGraph.nodes
-
-let passage: any = null;
-let loading = false;
-let error: string | null = null;
-let statusMessage = "";
-
-$: if ($selectedJadId) {
-  loading = true;
-
-  const found = $dataPassagesGraph?.nodes?.find(
-    node => node.jad_id === $selectedJadId
-  );
-  if (found) {
-    passage = found;
-    statusMessage = `Passage ${found.id} loaded.`;
-    error = null;
-  } else {
-    passage = null;
-    error = "Passage not found.";
+  import NavLink from "@/components/nav-link.svelte";
+// card used in text-comparisons - but in two places hence
+  // it accepts two JSON shapes:
+  //  - full passages.json: author is [{ name: "..." }] - for the text-comparisons astro
+  //  - slim per-passage JSON: author is "..." for the reactive svelte pulling extra data from 
+  // slimmer public/data/passages.json
+  
+  interface CardWork {
+    title: string;
+    author?: string | { name: string }[];
   }
-  loading = false;
+
+ interface CardPassage {
+  id: number;
+  jad_id: string | number;
+  work?: CardWork[];
+  position_in_work?: string | null;
+  text_paragraph?: string | null;
 }
 
+  interface Props {
+    passage: CardPassage;
+    type?: "main" | "source" | "derivative";
+  }
+
+  let { passage, type = "main" }: Props = $props();
+
+  const workTitle = $derived(passage.work?.[0]?.title || "N/A");
+
+  // normalize both shapes into one plain string
+  const authorName = $derived.by(() => {
+    const author = passage.work?.[0]?.author;
+    return typeof author === "string" ? author : author?.[0]?.name;
+  });
+
+  const title = $derived(
+    passage.position_in_work
+      ? `${workTitle} (${passage.position_in_work})`
+      : workTitle
+  );
+
+  const passageTitle = $derived(authorName ? `${authorName}: ${title}` : title);
+
+  // Styling based on type 
+  const bgColor = $derived(type === "main" ? "bg-orange-100" : "bg-brand-50");
+  const borderColor = $derived(
+    type === "main" ? "border-2 border-brand-650" : "border border-brand-650"
+  );
+  const label = $derived(
+    type === "source" ? "[Source]" : type === "derivative" ? "[Derivative]" : ""
+  );
 </script>
 
-{#if passage}
-  <div class="grid gap-4 ">
-    
-    <h2 class="bg-brand-700 p-4">
-      <a
-        href={`${withBasePath(`/passages/${passage.jad_id}`)}`}
-        class="text-lg   text-brand-50 transition font-semibold underline underline-offset-4"
-      >
-        (#{passage.id})
-        {passage.passage || "No text available."}
-      </a>
-        
-    </h2>
-     <dl class="grid grid-cols-[1fr_6fr] text-sm md:leading-7 px-4">
-      <dt class="font-semibold text-brand-900 border-r border-neutral-300 pr-5">Author:</dt>
-      <dd class="pl-5">{passage.author || "N/A"}</dd>
-      <dt class="font-semibold text-brand-900 border-r border-neutral-300 pr-5">Work:</dt>
-      <dd class="pl-5">{passage.work || "N/A"}</dd>
-      <dt class="font-semibold text-brand-900 border-r border-neutral-300 pr-5">Date:</dt>
-      <dd class="pl-5">{passage.dateNotBefore}</dd>
-    </dl>     
 
+<div class="grid gap-4 {borderColor} rounded-t-md {bgColor}">
+  <h2 class="flex justify-between bg-brand-650 p-4 text-lg ">
+    <NavLink
+      href={`/tools/text-comparisons/${passage.jad_id}`}
+      class="text-brand-50 font-semibold underline underline-offset-4 transition hover:text-brand-200"
+    >
+      (#{passage.id}) {passageTitle}
+    </NavLink>
+    {#if label}
+      <span class="text-brand-50">{label}</span>
+    {/if}
+   
+  </h2>
+
+  <div class="max-h-[500px] overflow-y-auto p-4 text-brand-700 italic">
+    {passage.text_paragraph || "No text available."}
   </div>
-{/if}
+
+  <NavLink
+    href={`/data/passages/${passage.jad_id}`}
+    class="justify-self-end pr-3 pb-3 text-brand-600 underline decoration-dotted underline-offset-4 transition hover:text-brand-950"
+  >
+    See passage details
+  </NavLink>
+</div>
