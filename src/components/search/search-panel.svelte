@@ -6,12 +6,11 @@ import FilterConnectedness from "@/components/search/filter-connectedness.svelte
 import { LIST_FILTERS } from "@/lib/search/filter-config.ts";
 import { masterLists, facetCounts } from "@/lib/search/search-state.ts";
  import type { FilterKey } from "@/types/store";
-
+import FilterTree from "@/components/search/filter-tree.svelte";
  
  import Info from "@lucide/svelte/icons/info";
  import X from "@lucide/svelte/icons/x";
  
- import type { ListKey } from "@/types/store";
  
  // Which filters to show. undefined = all of them.
  // Example: filterKeys={["authors", "works"]}
@@ -85,17 +84,29 @@ $: visibleFilters = LIST_FILTERS.filter((f) => show(f.key));
       <FilterListId title="Passage ID" field="rec_id" />
     {/if}
 
-    {#each visibleFilters as f (f.key)}
-      <FilterList
-        title={f.title}
-        field={f.key}
-        items={$masterLists[f.key] ?? []}
-        counts={$facetCounts[f.key] ?? {}}
-        modes={f.modes}
-        searchable={f.searchable}
-        help={f.help}
-      />
-    {/each}
+   {#each visibleFilters as f (f.key)}
+  {#if f.childFacet}
+    <FilterTree
+      title={f.title}
+      field={f.key}
+      items={$masterLists[f.key] ?? []}
+      counts={$facetCounts[f.key] ?? {}}
+      modes={f.modes}
+      searchable={f.searchable}
+      help={f.help}
+    />
+  {:else}
+    <FilterList
+      title={f.title}
+      field={f.key}
+      items={$masterLists[f.key] ?? []}
+      counts={$facetCounts[f.key] ?? {}}
+      modes={f.modes}
+      searchable={f.searchable}
+      help={f.help}
+    />
+  {/if}
+{/each}
 {#if show("dateRange")}
  <FilterDateRange
     title="Year range"

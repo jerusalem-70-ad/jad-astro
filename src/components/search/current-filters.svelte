@@ -2,7 +2,18 @@
   import { filters, defaultFilters } from "@/stores/jad_store.js";
   import { setDateRange } from "@/stores/jad_store.js";
   import type { Filters, OperatorKey } from "@/types/store";
+  import { LIST_FILTERS } from "@/lib/search/filter-config.ts";
+  import { displayPath } from "@/lib/search/hierarchy.ts";
 
+const HIERARCHICAL = new Set<ListKey>(
+  LIST_FILTERS.filter((f) => f.childFacet).map((f) => f.key),
+);
+
+// "Lk > 019|19" -> "Lk > 19";  other filters: first letter in upper case
+function displayValue(field: ListKey, value: string) {
+  if (HIERARCHICAL.has(field)) return displayPath(value);
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
   type ListKey = {
     [K in keyof Filters]: Filters[K] extends string[] ? K : never;
   }[keyof Filters];
@@ -19,11 +30,13 @@
     century: "Century",
     lit_ref: "Liturgical references",
     bibl_ref: "Biblical references",
+    comm_bible: "Commented Bible", 
     manuscripts: "Manuscripts",
     rec_id: "Passage ID", 
     clusters: "Cluster",
     connectedness: "Connectedness",
-    status: "Status"
+    status: "Status",
+
   };
 
   // Fixed display order
@@ -34,6 +47,7 @@
       (key) => [key, $filters[key]] as const
     )
   );
+ 
 // Type guard: true if this field has an operator/exclude flag (rec_id has none)
   function hasMode(field: ListKey): field is ListKey & OperatorKey {
     return field in $filters.operators;
@@ -108,11 +122,11 @@
                   : "border-brand-300/60 bg-brand-100 text-brand-800"
               }`}
             >
-                      {value.charAt(0).toUpperCase() + value.slice(1)}
+                      {displayValue(field, value)}
                       <button
                         type="button"
                         onclick={() => removeValue(field, value)}
-                        aria-label="Remove {value} from {LABELS[field]}"
+                        aria-label="Remove {displayValue(field, value)} from {LABELS[field]}"
                         class="flex h-4 w-4 cursor-pointer items-center justify-center rounded-full text-brand-600
                               hover:bg-brand-500 hover:text-white"
                       >

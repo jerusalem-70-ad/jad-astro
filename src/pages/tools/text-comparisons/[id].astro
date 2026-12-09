@@ -6,7 +6,10 @@ import type { Passage } from "@/types";
 import PassageCard from "@/components/passage-card.svelte";
 import CompareCard from "@/components/compare-card.svelte";
 import AsideSearch from "@/components/aside-search.svelte";
-import ToggleAside from "@/components/toggle-aside.astro"
+import ToggleAside from "@/components/toggle-aside.astro";
+
+import ChronologicalTree from "@/components/visualisations/chronological-tree.astro";
+
 
 
 export async function getStaticPaths() {
@@ -61,7 +64,17 @@ const shortTitle = passage.work?.[0]?.author?.length > 0
       <p class="text-sm text-neutral-700 mb-4">
         This page shows the text of a passage and its sources and derivatives, as recorded in 
         the database. In the left sidebar, you can search for passages by author or work title. </p>
-    <div class="w-full mx-auto grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3 items-start">
+     {passage.transmission_graph && (
+      <details name="extraPanel">
+      <summary
+        class="rounded-md py-2 px-4 bg-brand-400 text-brand-100 hover:bg-brand-700 hover:text-brand-50 transition cursor-pointer mb-4 select-none"
+      >
+        Transmission Graph
+      </summary>
+      <ChronologicalTree transmissionGraph={passage.transmission_graph} height={600} />     
+    </details>
+      )}
+        <div class="w-full mx-auto grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3 items-start">
         {sources.length > 0 && (
             sources.map((sourceP) => (
             <PassageCard client:only="svelte" passage={sourceP} type="source" />

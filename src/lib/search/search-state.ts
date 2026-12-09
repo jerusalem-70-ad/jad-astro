@@ -5,6 +5,8 @@ import {
   searchTypesense,
   fetchOwnFacets,
   fetchMasterFacets,
+  fetchChildFacets,
+  fetchChildCounts,
   getFacet,
 } from "@/lib/search/typsense-search.ts";
 import type { ResultHit } from "@/lib/search/typsense-search.ts";
@@ -24,13 +26,17 @@ export interface ResultsState {
 
 // ---------- Stores (the components only READ these) ----------
 
-// All options of each filter (loaded once, unrestricted)
+// All options of each filter. For hierarchical filters the chapters
+// ("Lk > 019|19") are added here when their book is opened.
 export const masterLists = writable<Partial<Record<OperatorKey, FacetItem[]>>>(
   {},
 );
 
-// How many results each option has right now
+// How many results each option has right now (books AND the chapters of open books)
 export const facetCounts = writable<Partial<Record<OperatorKey, CountMap>>>({});
+
+// Which books are open in the hierarchical filters: { bibl_ref: ["Lk"] }
+export const expanded = writable<Partial<Record<OperatorKey, string[]>>>({});
 
 export const results = writable<ResultsState>({
   hits: [],
@@ -56,6 +62,9 @@ const QUERY_DEBOUNCE_MS = 250;
 let runToken = 0;
 let stopCurrent: (() => void) | null = null;
 
+// "key|book" of the books whose chapters are already in masterLists
+const loadedBranches = new Set<string>();
+
 export interface StartOptions {
   /** true: load ALL matching ids into filteredIds (dashboard, linguistic search).
    *  false: load pages of hits for a results list. */
@@ -72,6 +81,8 @@ export function startSearch({
     return () => {};
   }
 
+  loadedBranches.clear();
+  expanded.set({});
   loadMasterLists();
 
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -139,13 +150,14 @@ async function run(f: Filters, ids: string[] | null, collectIds: boolean) {
 
   const allowed = ids ?? [];
 
-  const [result, own] = await Promise.all([
+  const [result, own, children] = await Promise.all([
     searchTypesense(
       f,
       allowed,
       collectIds ? { mode: "ids" } : { mode: "hits" },
     ),
     fetchOwnFacets(f, allowed),
+    fetchChildCounts(f, get(expanded), allowed), // chapters of the open books
   ]);
 
   if (token !== runToken) return;
@@ -158,7 +170,10 @@ async function run(f: Filters, ids: string[] | null, collectIds: boolean) {
   // ----- facet counts -----
   const nextCounts: Partial<Record<OperatorKey, CountMap>> = {};
   for (const { key, facet } of LIST_FILTERS) {
-    const list = own[key] ?? getFacet(result.response, facet);
+    const list = [
+      ...(own[key] ?? getFacet(result.response, facet)),
+      ...(children[key] ?? []),
+    ];
     nextCounts[key] = Object.fromEntries(list.map((c) => [c.value, c.count]));
   }
   facetCounts.set(nextCounts);
@@ -173,6 +188,59 @@ async function run(f: Filters, ids: string[] | null, collectIds: boolean) {
     loading: false,
     loadingMore: false,
   });
+}
+
+// ---------- Hierarchical filters: open and close a book ----------
+
+/** Chapters of one book into the master list (once). */
+async function ensureChapters(key: OperatorKey, parent: string) {
+  const id = `${key}|${parent}`;
+  if (loadedBranches.has(id)) return;
+  loadedBranches.add(id); // before the request, so a double click doesn't ask twice
+
+  const chapters = await fetchChildFacets(key, parent, null);
+  if (chapters.length === 0) {
+    loadedBranches.delete(id); // error or empty: allow a retry
+    return;
+  }
+
+  masterLists.update((m) => ({
+    ...m,
+    [key]: [...(m[key] ?? []), ...chapters.map((c) => ({ name: c.value }))],
+  }));
+}
+
+/** Opens or closes a book. Opening loads its chapters and their counts. */
+export async function toggleBranch(key: OperatorKey, parent: string) {
+  const open = get(expanded)[key] ?? [];
+
+  if (open.includes(parent)) {
+    expanded.update((e) => ({ ...e, [key]: open.filter((p) => p !== parent) }));
+    return;
+  }
+
+  expanded.update((e) => ({ ...e, [key]: [...open, parent] }));
+
+  const token = runToken; // a newer search will count this book itself, so ours is dropped
+  const ids = get(allowedIds);
+  const noCounts = ids !== null && ids.length === 0; // nothing allowed: all counts are 0
+
+  const [, counts] = await Promise.all([
+    ensureChapters(key, parent),
+    noCounts
+      ? Promise.resolve([])
+      : fetchChildFacets(key, parent, get(filters), ids ?? []),
+  ]);
+
+  if (token !== runToken) return;
+
+  facetCounts.update((all) => ({
+    ...all,
+    [key]: {
+      ...(all[key] ?? {}),
+      ...Object.fromEntries(counts.map((c) => [c.value, c.count])),
+    },
+  }));
 }
 
 /** Loads the next page of hits ("Show more results"). */

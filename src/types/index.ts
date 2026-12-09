@@ -19,22 +19,23 @@ export interface GraphNode {
   y?: number;
 }
 
-// Link between nodes
-export interface GraphLink {
+// graph link in passages.json
+export interface GLink {
   source: number;
   target: number;
   depth?: number;
   type?: string;
 }
 
-export interface GLink {
+// graph link in passage-graph
+export interface GraphLink {
   source: string;
   target: string;
 }
 
 export interface Graph {
   nodes: GraphNode[];
-  links: GLink[];
+  links: GraphLink[];
 }
 
 // Complete graph structure for passages.json
@@ -42,7 +43,7 @@ export interface TransmissionGraph {
   id: number;
   graph: {
     nodes: GraphNode[];
-    links: GraphLink[];
+    links: GLink[];
   };
   metadata: {
     ancestorCount: number;

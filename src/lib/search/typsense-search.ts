@@ -1,6 +1,9 @@
 import { filteredIds } from "@/stores/jad_store.ts";
 import { createTypesenseClient } from "@/lib/search/create-typesense-client.js";
-import { LIST_FILTERS } from "@/lib/search/filter-config.ts";
+import {
+  LIST_FILTERS,
+  HIERARCHY_SEPARATOR,
+} from "@/lib/search/filter-config.ts";
 import { sortByFor } from "@/lib/search/sort-config.ts";
 import type {
   DateRange,
@@ -19,6 +22,13 @@ export interface FacetCount {
 export interface FacetResponse {
   found?: number;
   facet_counts?: { field_name: string; counts: FacetCount[] }[];
+}
+
+// for the hierarchical filters
+
+interface ValueGroup {
+  field: string;
+  values: string[];
 }
 
 // One entry of the hits list (only the fields we ask Typesense for).
@@ -64,6 +74,11 @@ const QUERY_BY_WEIGHTS = "2,1";
 
 const DATE_FROM_FIELD = "work_date_not_before"; // start of the work's dating
 const DATE_TO_FIELD = "work_date_not_after"; // end of the work's dating
+
+// Level-1 field of the hierarchical filters, by store key
+const CHILD_FIELD = Object.fromEntries(
+  LIST_FILTERS.filter((f) => f.childFacet).map((f) => [f.key, f.childFacet]),
+) as Partial<Record<ListKey, string>>;
 
 // Store key -> Typesense field name.
 // The list filters come from filter-config.ts, only these two are special.
@@ -131,6 +146,53 @@ function buildDateFilter({ from, to }: DateRange): string {
   return parts.join(" && ");
 }
 
+/**
+ * Sorts the selected values into groups, one group per Typesense field.
+ * Plain filter:        one group.
+ * Hierarchical filter: "Lk"           -> level-0 field
+ *                      "Lk > 019|19"  -> level-1 field
+ */
+function groupValues(
+  key: ListKey,
+  fieldName: string,
+  values: string[],
+): ValueGroup[] {
+  const childField = CHILD_FIELD[key];
+  if (!childField) return [{ field: fieldName, values }];
+
+  const isChild = (v: string) => v.includes(HIERARCHY_SEPARATOR);
+
+  return [
+    { field: fieldName, values: values.filter((v) => !isChild(v)) },
+    { field: childField, values: values.filter(isChild) },
+  ].filter((g) => g.values.length > 0);
+}
+
+/** One filter_by clause for a filter, from its groups and its mode. */
+function buildListClause(
+  groups: ValueGroup[],
+  operator: FilterOperator,
+  exclude: boolean,
+): string {
+  const list = (g: ValueGroup) => g.values.map(escapeFilterValue).join(",");
+
+  // 1) NEGATION: none of the values may be present
+  if (exclude) {
+    return groups.map((g) => `${g.field}:!=[${list(g)}]`).join(" && ");
+  }
+
+  // 2) OR: ANY of the values (parentheses, because of the || between the groups)
+  if (operator === "OR") {
+    const parts = groups.map((g) => `${g.field}:=[${list(g)}]`);
+    return parts.length > 1 ? `(${parts.join(" || ")})` : parts[0];
+  }
+
+  // 3) AND: ALL values (one condition per value)
+  return groups
+    .flatMap((g) => g.values.map((v) => `${g.field}:=${escapeFilterValue(v)}`))
+    .join(" && ");
+}
+
 function buildFilterBy(
   filters: Filters,
   allowedIds: string[] = [],
@@ -155,22 +217,9 @@ function buildFilterBy(
     }
 
     const { operator, exclude } = getMode(filters, key);
-    const formatted = values.map(escapeFilterValue);
-
-    // 1) NEGATION: field must NOT be any of these values
-    if (exclude) {
-      clauses.push(`${fieldName}:!=[${formatted.join(",")}]`);
-      continue;
-    }
-
-    // 2) OR: field matches ANY of the values
-    if (operator === "OR") {
-      clauses.push(`${fieldName}:=[${formatted.join(",")}]`);
-      continue;
-    }
-
-    // 3) AND: field must match ALL values (one condition per value)
-    clauses.push(formatted.map((v) => `${fieldName}:=${v}`).join(" && "));
+    clauses.push(
+      buildListClause(groupValues(key, fieldName, values), operator, exclude),
+    );
   }
 
   const dateClause = buildDateFilter(filters.dateRange);
@@ -313,6 +362,14 @@ export async function fetchFacetsWithout(
   }
 }
 
+/** OR / NOT filters with a selection are counted WITHOUT their own filter. */
+function needsOwnFacets(filters: Filters, key: OperatorKey): boolean {
+  if (filters[key].length === 0) return false;
+
+  const { operator, exclude } = getMode(filters, key);
+  return operator === "OR" || exclude;
+}
+
 /**
  * Finds every list filter that needs its own facet query (it has selected
  * values AND is in OR or NOT mode) and fetches them all in parallel.
@@ -323,12 +380,9 @@ export async function fetchOwnFacets(
   filters: Filters,
   allowedIds: string[] = [],
 ): Promise<Partial<Record<OperatorKey, FacetCount[]>>> {
-  const keys = LIST_FILTERS.map((f) => f.key).filter((key) => {
-    if (filters[key].length === 0) return false;
-
-    const { operator, exclude } = getMode(filters, key);
-    return operator === "OR" || exclude;
-  });
+  const keys = LIST_FILTERS.map((f) => f.key).filter((key) =>
+    needsOwnFacets(filters, key),
+  );
 
   const results = await Promise.all(
     keys.map((key) => fetchFacetsWithout(filters, key, allowedIds)),
@@ -367,6 +421,75 @@ function toResultHit(h: { document: Hit; highlight?: unknown }): ResultHit {
   }
   // no text query, or no match: the component shows the start of full_text
   return { ...h.document, snippet: null, normalizedMatch: false };
+}
+
+/**
+ * The chapters (level 1) of ONE book, with counts.
+ *   filters = null: unfiltered, no query: every chapter that exists (for the master list)
+ *   filters = ...:  counts under the current filters, query and allowed ids
+ */
+export async function fetchChildFacets(
+  key: OperatorKey,
+  parent: string,
+  filters: Filters | null,
+  allowedIds: string[] = [],
+): Promise<FacetCount[]> {
+  const childField = CHILD_FIELD[key];
+  if (!childField) return [];
+
+  const base = filters
+    ? {
+        ...queryParams(filters),
+        filter_by: buildFilterBy(
+          needsOwnFacets(filters, key) ? removeFilter(filters, key) : filters,
+          allowedIds,
+        ),
+      }
+    : { q: "*", query_by: QUERY_BY };
+
+  try {
+    const res = await typesenseSearch({
+      ...base,
+      facet_by: childField,
+      // only facet values that contain the book name, e.g. "Lk > 019|19"
+      facet_query: `${childField}:${parent}`,
+      facet_query_num_typos: 0,
+      max_facet_values: 250,
+      per_page: 0,
+    });
+
+    // facet_query matches word by word. For "John" it also finds "1 John > 001|1",
+    // so keep only values that really start with "John > "
+    const prefix = `${parent}${HIERARCHY_SEPARATOR}`;
+    return getFacet(res, childField).filter((c) => c.value.startsWith(prefix));
+  } catch (err) {
+    console.error("Typesense child facet error:", err);
+    return [];
+  }
+}
+
+/** Chapter counts of all open books: { bibl_ref: [{ value, count }, ...], ... } */
+export async function fetchChildCounts(
+  filters: Filters,
+  expanded: Partial<Record<OperatorKey, string[]>>,
+  allowedIds: string[] = [],
+): Promise<Partial<Record<OperatorKey, FacetCount[]>>> {
+  const keys = (Object.keys(expanded) as OperatorKey[]).filter(
+    (key) => CHILD_FIELD[key] && (expanded[key]?.length ?? 0) > 0,
+  );
+
+  const lists = await Promise.all(
+    keys.map(async (key) => {
+      const perBook = await Promise.all(
+        (expanded[key] ?? []).map((parent) =>
+          fetchChildFacets(key, parent, filters, allowedIds),
+        ),
+      );
+      return perBook.flat();
+    }),
+  );
+
+  return Object.fromEntries(keys.map((key, i) => [key, lists[i]]));
 }
 
 interface RawResponse extends FacetResponse {

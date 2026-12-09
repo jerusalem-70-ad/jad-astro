@@ -19,7 +19,8 @@ export type OperatorKey =
   | "manuscripts"
   | "connectedness"
   | "status"
-  | "clusters";
+  | "clusters"
+  | "comm_bible";
 
 export interface DateRange {
   from: number | null; // null = no lower limit
@@ -36,6 +37,7 @@ export interface Filters {
   century: string[];
   lit_ref: string[];
   bibl_ref: string[];
+  comm_bible: string[];
   manuscripts: string[];
   rec_id: string[];
   clusters: string[];
