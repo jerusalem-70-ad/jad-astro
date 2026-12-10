@@ -201,7 +201,7 @@ function displayValue(field: ListKey, value: string) {
             </li>
           {/if}
       </ul>
-      {#if activeCount != 0}
+      {#if activeCount != 0 || textQuery}
       <button
         type="button"
         onclick={resetFilters}
@@ -211,12 +211,7 @@ function displayValue(field: ListKey, value: string) {
         Reset filters
       </button>
       {/if}
-       {#if textQuery}
-         <button type="button" onclick={() => setQuery("")} class="shrink-0 cursor-pointer rounded-md border border-brand-500 px-3 py-1.5 font-semibold text-brand-500
-                 transition hover:bg-brand-500 hover:text-white">
-           Reset text query
-         </button>
-     {/if}
+     
       {#if queryChip}
       
          <button type="button" onclick={clearNoskeQuery} class="shrink-0 cursor-pointer rounded-md border border-brand-500 px-3 py-1.5 font-semibold text-brand-500

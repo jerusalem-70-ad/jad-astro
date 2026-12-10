@@ -49,10 +49,10 @@
     <section class="min-w-0 space-y-3">
       <CurrentFilters />
       <SearchStats />
-      <NavLink class="py-2 px-4 font-semibold bg-brand-600 hover:bg-brand-500 text-brand-50 rounded-md" 
+      <NavLink class="flex w-fit ml-auto py-2 px-4 font-semibold bg-brand-600 hover:bg-brand-500 text-brand-50 rounded-md" 
          href="/tools/dashboard">
           See results in dashboard
-    </NavLink>
+      </NavLink>
       <div class="rounded-lg bg-white p-2 shadow-xs md:p-4">
         <SearchHits variant="detailed" />
       </div>
