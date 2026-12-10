@@ -24,205 +24,199 @@ import CurrentFilters from "@/components/search/current-filters.svelte";
         Linguistic Search
       </h1>
     </div>
-  <p class="p-3 text-brand-800 font-normal 2xl:text-base text-sm hidden md:block">The <strong>linguistic search</strong> allows you to search for specific lemmas, phrases, or more complex linguistic patterns using Simple, Phrase, Lemma, and CQL search modes. 
+    <p class="p-3 text-brand-800 font-normal 2xl:text-base text-sm hidden md:block">The <strong>linguistic search</strong> allows you to search for specific lemmas, phrases, or more complex linguistic patterns using Simple, Phrase, Lemma, and CQL search modes. 
         </p>
-    </div>
-  <div class="bg-white border border-gray-300 rounded-xl p-4 shadow-sm ">  
-      <!-- Intro note -->
-    
-    <!-- text normalisation Note -->       
-       <details class="mb-4 p-4 bg-neutral-50 border border-brand-200  rounded-lg text-sm/6 group">
-       
+  </div>
+  <div class="bg-white border border-gray-300 rounded-xl p-4 shadow-sm ">      
+    <!-- How to use -->       
+    <details class="mb-4 p-4 bg-neutral-50 border border-brand-200  rounded-lg text-sm/6 group">       
       <summary class="flex gap-2 items-center font-semibold text-lg cursor-pointer text-neutral-800 uppercase">
-     <span>How to use the linguistic search</span>
-     <svg
-                    class="w-4 h-4 text-neutral-500 group-open:rotate-180 transition-transform"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"                >
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                </svg>
-      </summary>     
-    
+          <span>How to use the linguistic search</span>
+          <svg class="w-4 h-4 text-neutral-500 group-open:rotate-180 transition-transform"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"                >
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+          </svg>
+      </summary> 
       <div class=" grid grid-cols-[repeat(auto-fit,minmax(20rem,1fr))] gap-4 text-sm pt-3">
-     <!-- Search Modes -->
-     <div class="grid gap-1">
-       <div >
-        <p class="font-semibold text-neutral-800 mb-2 decoration underline underline-offset-4 text-base">Select one of the <span class="font-bold">four</span> search modes available in the drop down menu below:</p>
-         <ul class="pt-3 space-y-2 ml-4 list-decimal">
-           <li>
-             <span class="font-semibold text-brand-700 mb-2">Simple:</span> Search for a <strong>single</strong> word e.g. <code class="bg-white px-2 py-1 rounded text-xs">Jerusalem</code>
-             or
-             <code class="bg-white px-2 py-1 rounded text-xs">.*rusalem</code>
-            <br><span class="text-gray-600 text-xs">shows all occurrences of the word with the exact same spelling or with variations when using wild cards (see further below).</span>
-           </li>
-           <li>
-             <span class="font-semibold text-brand-700 mb-2">Phrase:</span> Search for a whole phrase e.g. <code class="bg-white px-2 py-1 rounded text-xs">reliqua pedibus suis</code>
-            <br> <span class="text-gray-600 text-xs">shows all occurrences of the phrase in exactly this order and with the exact same spelling or with variants when using wild cards.</span>
-           </li>
-           <li>
-             <span class="font-semibold text-brand-700 mb-2">Lemma:</span> Search for a <strong>single</strong> lemma e.g. <code class="bg-white px-2 py-1 rounded text-xs">pes</code>
-             <br><span class="text-gray-600 text-xs">shows all forms of the word like 'pes', 'pedibus' etc.</span>
-           </li>
-           <li>
-               <span class="font-semibold text-brand-700 mb-2">Corpus Query Language (CQL): </span>
-               <ul class="space-y-2 ml-4 font-medium list-disc pt-2">
-       
-                    <li>
-                   Search by word case insensitive: <code class="bg-white px-2 py-1 rounded text-xs">q[lc="operatus"]</code>
-                   <br><span class="text-gray-600 text-xs">finds words "operatus" (lower case) and "Operatus" (upper case).</span>
-                   </li>
-       
-                   <li>
-                   Search for several words (OR): <code class="bg-white px-2 py-1 rounded text-xs">q[word="populus|civitatem"]</code>
-                   <br><span class="text-gray-600 text-xs">finds the words"populus" <strong>OR</strong> "civitatem"</span>
-                   </li>
-                   <li>
-                    Search for several words (AND) | Searching with Word Distance
-                    <br><span class="text-gray-600 text-xs">find two words or two lemmata, or a word and a lemma within a certain distance from each other.
-                    <br/>Empty square brackets [ ] stand for ‘any token’. Curly brackets { } are used for repetition of the preceding token.</span>
-                    <ul class="space-y-2 ml-4 list-disc list-inside">
+  <!-- Search Modes -->
+        <div class="grid gap-1">
+          <div >
+            <p class="font-semibold text-neutral-800 mb-2 decoration underline underline-offset-4 text-base">Select one of the <span class="font-bold">four</span> search modes available in the drop down menu below:</p>
+            <ul class="pt-3 space-y-2 ml-4 list-decimal">
+              <li>
+                <span class="font-semibold text-brand-700 mb-2">Simple:</span> Search for a <strong>single</strong> word e.g. <code class="bg-white px-2 py-1 rounded text-xs">Jerusalem</code>
+                or
+                <code class="bg-white px-2 py-1 rounded text-xs">.*rusalem</code>
+                <br><span class="text-gray-600 text-xs">shows all occurrences of the word with the exact same spelling or with variations when using wild cards (see further below).</span>
+              </li>
+              <li>
+                <span class="font-semibold text-brand-700 mb-2">Phrase:</span> Search for a whole phrase e.g. <code class="bg-white px-2 py-1 rounded text-xs">reliqua pedibus suis</code>
+                <br> <span class="text-gray-600 text-xs">shows all occurrences of the phrase in exactly this order and with the exact same spelling or with variants when using wild cards.</span>
+              </li>
+              <li>
+                <span class="font-semibold text-brand-700 mb-2">Lemma:</span> Search for a <strong>single</strong> lemma e.g. <code class="bg-white px-2 py-1 rounded text-xs">pes</code>
+                <br><span class="text-gray-600 text-xs">shows all forms of the word like 'pes', 'pedibus' etc.</span>
+              </li>
+              <li>
+                  <span class="font-semibold text-brand-700 mb-2">Corpus Query Language (CQL): </span>
+                  <ul class="space-y-2 ml-4 font-medium list-disc pt-2">
+          
                         <li>
-                          <code class="bg-white px-2 py-1 rounded text-xs">q[word="rege"][word="Francorum"]</code>
-                          <br><span class="text-gray-600 text-xs">finds "rege" immediately followed by "Francorum"</span>
-                        </li>
-                        <li>
-                            <code class="bg-white px-2 py-1 rounded text-xs">q[word="rege"][][word=".*ilippo"]</code>
-                            <br><span class="text-gray-600 text-xs">finds "rege" exactly 1 word away from words ending with "ilippo" (like "Philippo", "philippo", "Filippo" etc.)</span>
-                        </li>
-                        <li>
-                          <code class="bg-white px-2 py-1 rounded text-xs">q[word="decem"][]&#123;0,15&#125;[word="tribu.*"]</code>
-                          <br><span class="text-gray-600 text-xs">finds the word "decem" within 0 to 15 words away from words starting with "tribu" (like "tribus" or "tribubus") </span>
-                        </li>
-                        <li>
-                          <code class="bg-white px-2 py-1 rounded text-xs">q[lemma="cedo"][]&#123;0,15&#125;[lc="roman.*"]</code>
-                          <br><span class="text-gray-600 text-xs">finds the lemma "cedo" within 0 to 15 words away from words (case-insensitive) starting with "roman" (like "romanus", "Romanus" or "romanorumque")</span>
-                        </li>
-                      </ul>
-                   </li>
-               </ul>
-           </li>
-       
-         </ul>
-       </div>
-       <div>  
-        <h3 class="font-semibold decoration underline underline-offset-2 text-neutral-800">Note on text normalisation:</h3>
-        <p>To make linguistic searching more consistent across the corpus, we have normalised the spelling of all passages.  
-          The current normalisation applies the following transformations:
-          <ul class="list-disc list-inside text-sm space-y-1 text-gray-700">  
-            <li><strong>y</strong> and <strong>j</strong> are normalised to <strong>i</strong>;</li>
-            <li><strong>v</strong> is generally normalised to <strong>u</strong>, except when it occurs at the 
-              beginning of a word followed by a vowel (e.g. 'victoria'), or mid-word between two vowels (e.g. 'civitas').</li>
+                      Search by word case insensitive: <code class="bg-white px-2 py-1 rounded text-xs">q[lc="operatus"]</code>
+                      <br><span class="text-gray-600 text-xs">finds words "operatus" (lower case) and "Operatus" (upper case).</span>
+                      </li>
+          
+                      <li>
+                      Search for several words (OR): <code class="bg-white px-2 py-1 rounded text-xs">q[word="populus|civitatem"]</code>
+                      <br><span class="text-gray-600 text-xs">finds the words"populus" <strong>OR</strong> "civitatem"</span>
+                      </li>
+                      <li>
+                        Search for several words (AND) | Searching with Word Distance
+                        <br><span class="text-gray-600 text-xs">find two words or two lemmata, or a word and a lemma within a certain distance from each other.
+                        <br/>Empty square brackets [ ] stand for ‘any token’. Curly brackets { } are used for repetition of the preceding token.</span>
+                        <ul class="space-y-2 ml-4 list-disc list-inside">
+                            <li>
+                              <code class="bg-white px-2 py-1 rounded text-xs">q[word="rege"][word="Francorum"]</code>
+                              <br><span class="text-gray-600 text-xs">finds "rege" immediately followed by "Francorum"</span>
+                            </li>
+                            <li>
+                                <code class="bg-white px-2 py-1 rounded text-xs">q[word="rege"][][word=".*ilippo"]</code>
+                                <br><span class="text-gray-600 text-xs">finds "rege" exactly 1 word away from words ending with "ilippo" (like "Philippo", "philippo", "Filippo" etc.)</span>
+                            </li>
+                            <li>
+                              <code class="bg-white px-2 py-1 rounded text-xs">q[word="decem"][]&#123;0,15&#125;[word="tribu.*"]</code>
+                              <br><span class="text-gray-600 text-xs">finds the word "decem" within 0 to 15 words away from words starting with "tribu" (like "tribus" or "tribubus") </span>
+                            </li>
+                            <li>
+                              <code class="bg-white px-2 py-1 rounded text-xs">q[lemma="cedo"][]&#123;0,15&#125;[lc="roman.*"]</code>
+                              <br><span class="text-gray-600 text-xs">finds the lemma "cedo" within 0 to 15 words away from words (case-insensitive) starting with "roman" (like "romanus", "Romanus" or "romanorumque")</span>
+                            </li>
+                          </ul>
+                      </li>
+                  </ul>
+              </li>
+          
             </ul>
-          </p>       
+          </div>
+          <div>  
+            <h3 class="font-semibold decoration underline underline-offset-2 text-neutral-800">Note on text normalisation:</h3>
+            <p>To make linguistic searching more consistent across the corpus, we have normalised the spelling of all passages.  
+              The current normalisation applies the following transformations:
+              <ul class="list-disc list-inside text-sm space-y-1 text-gray-700">  
+                <li><strong>y</strong> and <strong>j</strong> are normalised to <strong>i</strong>;</li>
+                <li><strong>v</strong> is generally normalised to <strong>u</strong>, except when it occurs at the 
+                  beginning of a word followed by a vowel (e.g. 'victoria'), or mid-word between two vowels (e.g. 'civitas').</li>
+                </ul>
+              </p>       
+            </div>
+          
         </div>
-       
-     </div>
-     
-     <div class="grid content-between justify-start">
-       <!-- Filtering -->
+        
+        <div class="grid content-between justify-start">
+          <!-- Filtering -->
+              <div>
+              <h3 class="font-semibold text-neutral-800 mb-2 decoration underline underline-offset-4 text-base pt-0.5">Filtering:</h3>
+              <p>You can further refine the results by using the facetted filters <strong>after</strong> executing a phrase search .</p>
+            </div> 
+          <!-- Wildcards -->
           <div>
-          <h3 class="font-semibold text-neutral-800 mb-2 decoration underline underline-offset-4 text-base pt-0.5">Filtering:</h3>
-          <p>You can further refine the results by using the facetted filters <strong>after</strong> executing a phrase search .</p>
-         </div> 
-      <!-- Wildcards -->
-       <div>
-         <h3 class="font-semibold text-neutral-800 mb-2 decoration underline underline-offset-4 text-base">Use of wildcards with any of the four modes:</h3>
-         <ul class="space-y-2 ml-4">
-           <li>
-             <code class="bg-white px-2 py-1 rounded text-xs">.</code> (dot) = matches any <strong>single</strong> character
-             <br><span class="text-gray-600 text-xs">Example: <code class="bg-white px-1 py-0.5 rounded text-xs">.erusalem</code> matches "Jerusalem" or "Ierusalem"</span>
-           </li>
-           <li>
-             <code class="bg-white px-2 py-1 rounded text-xs">.*</code> (dot-asterisk) = matches <strong>any number</strong> of characters (including zero)
-             <br><span class="text-gray-600 text-xs">Example: <code class="bg-white px-1 py-0.5 rounded text-xs">.*erusalem</code> matches "Jerusalem", "Hierusalem", "Ierusalem"</span>
-           </li>
-           <li>
-             <code class="bg-white px-2 py-1 rounded text-xs">.?</code> (dot-question) = matches <strong>zero or one</strong> character
-             <br><span class="text-gray-600 text-xs">Example: <code class="bg-white px-1 py-0.5 rounded text-xs">.?elio</code> matches "elio" or "helio"</span>
-           </li>
-            <li>
-             <code class="bg-white px-2 py-1 rounded text-xs">[ab]</code> (letters in square brackets) = matches any of the characters
-             <br><span class="text-gray-600 text-xs">Example: <code class="bg-white px-1 py-0.5 rounded text-xs">[IJ]erusalem</code> matches "Ierusalem" and "Jerusalem"</span>
-           </li>
-           <li>
-             <code class="bg-white px-2 py-1 rounded text-xs">(?i)</code> at the beginning of the expression makes the whole expression case insensitive.
-             <br><span class="text-gray-600 text-xs">Example: <code class="bg-white px-1 py-0.5 rounded text-xs">(?i).*erusalem</code> matches "Ierusalem", "Iherusalem", "ierusalem", "Jerusalem", "jerusalem", "Hierusalem" ... </span>
-           </li>
-         </ul>
+            <h3 class="font-semibold text-neutral-800 mb-2 decoration underline underline-offset-4 text-base">Use of wildcards with any of the four modes:</h3>
+            <ul class="space-y-2 ml-4">
+              <li>
+                <code class="bg-white px-2 py-1 rounded text-xs">.</code> (dot) = matches any <strong>single</strong> character
+                <br><span class="text-gray-600 text-xs">Example: <code class="bg-white px-1 py-0.5 rounded text-xs">.erusalem</code> matches "Jerusalem" or "Ierusalem"</span>
+              </li>
+              <li>
+                <code class="bg-white px-2 py-1 rounded text-xs">.*</code> (dot-asterisk) = matches <strong>any number</strong> of characters (including zero)
+                <br><span class="text-gray-600 text-xs">Example: <code class="bg-white px-1 py-0.5 rounded text-xs">.*erusalem</code> matches "Jerusalem", "Hierusalem", "Ierusalem"</span>
+              </li>
+              <li>
+                <code class="bg-white px-2 py-1 rounded text-xs">.?</code> (dot-question) = matches <strong>zero or one</strong> character
+                <br><span class="text-gray-600 text-xs">Example: <code class="bg-white px-1 py-0.5 rounded text-xs">.?elio</code> matches "elio" or "helio"</span>
+              </li>
+                <li>
+                <code class="bg-white px-2 py-1 rounded text-xs">[ab]</code> (letters in square brackets) = matches any of the characters
+                <br><span class="text-gray-600 text-xs">Example: <code class="bg-white px-1 py-0.5 rounded text-xs">[IJ]erusalem</code> matches "Ierusalem" and "Jerusalem"</span>
+              </li>
+              <li>
+                <code class="bg-white px-2 py-1 rounded text-xs">(?i)</code> at the beginning of the expression makes the whole expression case insensitive.
+                <br><span class="text-gray-600 text-xs">Example: <code class="bg-white px-1 py-0.5 rounded text-xs">(?i).*erusalem</code> matches "Ierusalem", "Iherusalem", "ierusalem", "Jerusalem", "jerusalem", "Hierusalem" ... </span>
+              </li>
+            </ul>
+            </div>
+          
+            <div class="py-3">
+              <h3 class="font-semibold text-neutral-800 decoration underline underline-offset-4">For full guideliness, please refer to:</h3>
+            <ul class="space-y-1 py-1 list-disc list-inside pl-3">
+              <li>Hannes Pirker (2024). Corpus Query Language im Austrian Media Corpus. Version 1.0.0. Edited by Elisabeth Königshofer. 
+                { } <NavLink href="https://hdl.handle.net/21.11159/019595c5-1253-733f-bcb4-2796713de09f" class="inline-flex items-center gap-1 text-cyan-900 underline underline-offset-2">DARIAH Campus [Training module].  
+                <Icon aria-hidden="true" name="lucide:external-link" /></NavLink>            
+                </li>  
+                <li>
+                    <NavLink href="https://www.sketchengine.eu/documentation/cql-basics/" class="inline-flex items-center gap-1 text-cyan-900 underline underline-offset-2">Sketchengine User Guide<Icon aria-hidden="true" name="lucide:external-link" /></NavLink>
+                </li>
+            </ul> 
+            </div>
+          <!-- Quick Examples -->
+          <div>
+            <h3 class="font-semibold text-neutral-800 mb-2">Examples:</h3>
+            <div class="bg-white p-3 rounded border border-gray-200">
+              <ul class="space-y-1 text-xs">
+                <li>Simple: <code class="border bg-white px-1 py-0.5 text-xs  rounded-md">Jerusalem</code></li>
+                <li>Simple with wildcard: <code class="border bg-white px-1 py-0.5 rounded text-xs">.*erusalem</code></li>
+                <li>Phrase: <code class="border bg-white px-1 py-0.5 rounded text-xs">decem trib.*</code></li>
+                <li>Lemma: <code class="border bg-white px-1 py-0.5 rounded text-xs">h.*reticus</code></li>
+                <li>CQL multiple words: <code class="border bg-white px-1 py-0.5 rounded text-xs">q[word="templum|ecclesia|synagoga"]</code></li>
+                <li>CQL with distance: <code class="border bg-white px-1 py-0.5 rounded text-xs">q[lemma="sacerdos"][]&#123;0,15&#125; [word="sanguis"]</code></li>
+                <li>CQL with distance in combination with case-insensitive mode: <code class="border bg-white px-1 py-0.5 rounded text-xs">q[word="rege"][lc="Francorum"]</code></li>
+              </ul>
+            </div>
+          </div>
         </div>
-       
-        <div class="py-3">
-          <h3 class="font-semibold text-neutral-800 decoration underline underline-offset-4">For full guideliness, please refer to:</h3>
-         <ul class="space-y-1 py-1 list-disc list-inside pl-3">
-           <li>Hannes Pirker (2024). Corpus Query Language im Austrian Media Corpus. Version 1.0.0. Edited by Elisabeth Königshofer. 
-             { } <NavLink href="https://hdl.handle.net/21.11159/019595c5-1253-733f-bcb4-2796713de09f" class="inline-flex items-center gap-1 text-cyan-900 underline underline-offset-2">DARIAH Campus [Training module].  
-             <Icon aria-hidden="true" name="lucide:external-link" /></NavLink>            
-             </li>  
-             <li>
-                <NavLink href="https://www.sketchengine.eu/documentation/cql-basics/" class="inline-flex items-center gap-1 text-cyan-900 underline underline-offset-2">Sketchengine User Guide<Icon aria-hidden="true" name="lucide:external-link" /></NavLink>
-             </li>
-         </ul> 
         </div>
-       <!-- Quick Examples -->
-       <div>
-         <h3 class="font-semibold text-neutral-800 mb-2">Examples:</h3>
-         <div class="bg-white p-3 rounded border border-gray-200">
-           <ul class="space-y-1 text-xs">
-             <li>Simple: <code class="border bg-white px-1 py-0.5 text-xs  rounded-md">Jerusalem</code></li>
-             <li>Simple with wildcard: <code class="border bg-white px-1 py-0.5 rounded text-xs">.*erusalem</code></li>
-             <li>Phrase: <code class="border bg-white px-1 py-0.5 rounded text-xs">decem trib.*</code></li>
-             <li>Lemma: <code class="border bg-white px-1 py-0.5 rounded text-xs">h.*reticus</code></li>
-             <li>CQL multiple words: <code class="border bg-white px-1 py-0.5 rounded text-xs">q[word="templum|ecclesia|synagoga"]</code></li>
-             <li>CQL with distance: <code class="border bg-white px-1 py-0.5 rounded text-xs">q[lemma="sacerdos"][]&#123;0,15&#125; [word="sanguis"]</code></li>
-             <li>CQL with distance in combination with case-insensitive mode: <code class="border bg-white px-1 py-0.5 rounded text-xs">q[word="rege"][lc="Francorum"]</code></li>
-           </ul>
-         </div>
-       </div>
-     </div>
-    </div>
-     
     </details>
+<!-- Mode nd search input -->
+  <div class="flex flex-wrap items-stretch gap-3 py-2">
+    <!-- filter button in mobile mode -->
+    <button
+      id="filter-button"
+      type="button"
+      aria-label="Filters"
+      aria-expanded="false"
+      aria-controls="search-filters"
+      class="md:hidden flex h-12 w-12 items-center justify-center rounded-lg border border-neutral-300"
+    >
+      <Icon aria-hidden="true" name="lucide:sliders-horizontal" />
+    </button>
 
-      <div class="flex flex-wrap items-stretch gap-3 py-2">
-        <!-- filter button in mobile mode -->
-        <button
-          id="filter-button"
-          type="button"
-          aria-label="Filters"
-          aria-expanded="false"
-          aria-controls="search-filters"
-          class="md:hidden flex h-12 w-12 items-center justify-center rounded-lg border border-neutral-300"
-        >
-          <Icon aria-hidden="true" name="lucide:sliders-horizontal" />
-        </button>
+    <div class="border border-yellow-400 shadow-md rounded-lg px-2 py-1 flex items-center gap-1 bg-yellow-300/70">
+      <label for="search-type-select" class="text-gray-700 font-semibold text-xl font-mono uppercase">Search Mode: </label>
+      <select id="search-type-select" class="text-gray-700 font-mono font-semibold rounded-lg py-1.5 px-2 bg-brand-50">
+        <option value="simple">Simple</option>
+        <option value="phrase">Phrase</option>
+        <option value="lemma">Lemma</option>
+        <option value="cql">CQL</option>
+      </select>
+    </div>
 
-        <div class="border border-yellow-400 shadow-md rounded-lg px-2 py-1 flex items-center gap-1 bg-yellow-300/70">
-          <label for="search-type-select" class="text-gray-700 font-semibold text-xl font-mono uppercase">Search Mode: </label>
-          <select id="search-type-select" class="text-gray-700 font-mono font-semibold rounded-lg py-1.5 px-2 bg-brand-50">
-            <option value="simple">Simple</option>
-            <option value="phrase">Phrase</option>
-            <option value="lemma">Lemma</option>
-            <option value="cql">CQL</option>
-          </select>
-        </div>
-
-        <div class="flex min-w-48 flex-1 gap-1">
-          <input
-            type="text"
-            id="search-input"
-            placeholder="Type your text query"
-            class="w-full p-2 border-3 border-brand-400 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
-          />
-          <button
-            id="search-button"
-            class="bg-brand-400 text-brand-100 text-base font-semibold py-1 px-2 border border-brand-900 hover:bg-brand-600 rounded-sm cursor-pointer uppercase"
-          >
-            Search
-          </button>
-        </div>
-      </div>
+    <div class="flex min-w-48 flex-1 gap-1">
+      <input
+        type="text"
+        id="search-input"
+        placeholder="Type your text query"
+        class="w-full p-2 border-3 border-brand-400 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+      />
+      <button
+        id="search-button"
+        class="bg-brand-400 text-brand-100 text-base font-semibold py-1 px-2 border border-brand-900 hover:bg-brand-600 rounded-sm cursor-pointer uppercase"
+      >
+        Search
+      </button>
+    </div>
+  </div>
 
     <div class="grid items-start gap-4 md:grid-cols-[minmax(16rem,1fr)_3fr]">
       <div
@@ -233,7 +227,7 @@ import CurrentFilters from "@/components/search/current-filters.svelte";
       </div>
 
       <section class="min-w-0 space-y-3">
-        <CurrentFilters client:load />
+        <CurrentFilters client:load showNoske/>
         <div id="stats" class="py-2 text-center"></div>
         <div id="results" class=" p-2 md:p-4"></div>
         <div id="pagination" class="flex justify-center"></div>

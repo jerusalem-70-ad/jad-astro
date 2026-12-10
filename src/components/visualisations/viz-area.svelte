@@ -24,7 +24,7 @@
 
 <div class="grid grid-cols-[minmax(0,1fr)_14rem] items-start gap-3">
   <div class="space-y-2 py-3">
-    <CurrentFilters />
+    <CurrentFilters showNoske/>
     {#key featured.id}
       <featured.component mode="featured" />
     {/key}

@@ -6,6 +6,7 @@
   import CurrentFilters from "@/components/search/current-filters.svelte";
   import SearchStats from "@/components/search/search-stats.svelte";
   import SearchHits from "@/components/search/search-hits.svelte";
+  import NavLink from "@/components/nav-link.svelte"
 
   import SlidersHorizontal from "@lucide/svelte/icons/sliders-horizontal";
 
@@ -48,6 +49,10 @@
     <section class="min-w-0 space-y-3">
       <CurrentFilters />
       <SearchStats />
+      <NavLink class="py-2 px-4 font-semibold bg-brand-600 hover:bg-brand-500 text-brand-50 rounded-md" 
+         href="/tools/dashboard">
+          See results in dashboard
+    </NavLink>
       <div class="rounded-lg bg-white p-2 shadow-xs md:p-4">
         <SearchHits variant="detailed" />
       </div>
