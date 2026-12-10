@@ -3,9 +3,12 @@
 import { downloadCsv, downloadHtml } from "@/lib/noske/download-results";
 import { withBasePath } from "@/lib/withBasePath";
 import { fetchPassages } from "@/lib/noske/download-results";
-import { get } from "svelte/store";
 import { filteredIds, resetFilters } from "@/stores/jad_store.ts";
-import { allowedIds } from "@/lib/search/search-state.ts";
+import {
+  allowedIds,
+  noskeQuery,
+  clearNoskeQuery,
+} from "@/lib/search/search-state.ts";
 let currentQuery = "";
 
 // true if both lists hold the same ids (null = "no restriction")
@@ -44,7 +47,52 @@ class CustomNoskeSearch {
     this.unsubscribe = filteredIds.subscribe((ids) =>
       this.handleFacetChange(ids),
     );
+
+    this.leaving = false;
+
+    // 1. the user pressed "Reset text query" (the store was set to null)
+    this.unsubscribeQuery = noskeQuery.subscribe((q) => {
+      if (q !== null || this.leaving || !this.hasSearched) return;
+
+      const onMyPage = document.getElementById(this.searchInputId) !== null;
+      this.resetSearch(); // always forget our own state
+      if (onMyPage) allowedIds.set([]); // reset allowedIds only on linguistic search page
+    });
+
+    // 2. the user navigates somewhere: keep the ids only for the dashboard
+    this.onBeforeNavigate = (event) => {
+      const clean = (p) => p.replace(/\/$/, "");
+      if (clean(event.to.pathname) === clean(withBasePath("/tools/dashboard")))
+        return;
+
+      this.leaving = true; // so (1) does not set allowedIds back to []
+      this.resetSearch();
+      clearNoskeQuery();
+      filteredIds.set(new Set()); // or your store's initial value
+      this.leaving = false;
+    };
+    document.addEventListener(
+      "astro:before-preparation",
+      this.onBeforeNavigate,
+    );
+
     this.init();
+  }
+
+  resetSearch() {
+    this.lastQuery = null;
+    this.idToUri = null;
+    this.facetFilteredIds = null;
+    this.rerunAfter = false;
+    this.hasSearched = false;
+    this.currentResults = null;
+
+    for (const id of [this.resultsId, this.statsId, this.paginationId]) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = "";
+    }
+    const input = document.getElementById(this.searchInputId);
+    if (input) input.value = "";
   }
 
   init() {
@@ -94,7 +142,9 @@ class CustomNoskeSearch {
       let allowed;
       if (isNewQuery) {
         allowed = await this.searchIds(query);
+        if (this.lastQuery !== queryKey) return; // if user cancel/reset inzwischen
         allowedIds.set(allowed); // tells Typesense: only count within these passages
+        noskeQuery.set({ type: this.searchType, query }); // writes the query in store for current filters to read
       } else {
         allowed = [...this.idToUri.keys()]; // same query, nothing to ask again
       }
@@ -107,6 +157,7 @@ class CustomNoskeSearch {
 
       try {
         const { data } = await this.search(query, page);
+        if (this.lastQuery !== queryKey) return; // if user cancel/reset inzwischen
         this.currentResults = data;
         await this.displayResults(data);
         this.displayStats(data, allowed);
@@ -211,10 +262,14 @@ class CustomNoskeSearch {
       resultsContainer.innerHTML = "<p>No results found.</p>";
       return;
     }
-
+    const urlDashboard = withBasePath("/tools/dashboard");
     let html = '<div class="search-results">';
     html += `
       <div class="flex justify-end gap-3 py-3">
+      <a class="py-2 px-4 font-semibold bg-brand-600 hover:bg-brand-500 text-brand-50 rounded-md" 
+         href="${urlDashboard}">
+          See results in dashboard
+        </a>
         <button class="py-2 px-4 font-semibold bg-brand-600 hover:bg-brand-500 text-brand-50 rounded-md" 
           id="download-csv">
           Download results as CSV
@@ -334,6 +389,7 @@ class CustomNoskeSearch {
   //on typsense facets change collect filtered ids
   // run a new noske search
   async handleFacetChange(idsSet) {
+    if (!document.getElementById(this.searchInputId)) return; // not on linguistic search page
     if (!this.hasSearched || !this.idToUri) return;
 
     // all allowed passages match = the filters restrict nothing

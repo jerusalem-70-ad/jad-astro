@@ -56,6 +56,11 @@ export const hasMore = derived(results, (r) => r.hits.length < r.found);
  */
 export const allowedIds = writable<string[] | null>(null);
 
+// store for noske to write the text query to be read from current filters
+export const noskeQuery = writable<{ type: string; query: string } | null>(
+  null,
+);
+
 // ---------- The search itself ----------
 const QUERY_DEBOUNCE_MS = 250;
 
@@ -188,6 +193,12 @@ async function run(f: Filters, ids: string[] | null, collectIds: boolean) {
     loading: false,
     loadingMore: false,
   });
+}
+
+// Clear Noske search
+export function clearNoskeQuery() {
+  allowedIds.set(null); // null = no restriction
+  noskeQuery.set(null);
 }
 
 // ---------- Hierarchical filters: open and close a book ----------
