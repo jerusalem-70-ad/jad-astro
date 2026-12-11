@@ -1,9 +1,12 @@
-import type { Author, Work, WorkFull } from "@/types";
+import type { Author, WorkFull } from "@/types";
 import type { Passage } from "@/types";
-import manuscripts from "@/content/data/manuscripts.json";
-import authors from "@/content/data/authors.json";
-import works from "@/content/data/works.json";
 import { escapeSpecialCharacters, formatTeiYear } from "./helpers";
+import manuscripts from "@/content/data/manuscripts.json";
+import authorsJson from "@/content/data/authors.json";
+import worksJson from "@/content/data/works.json";
+
+const works: WorkFull[] = worksJson;
+const authors: Author[] = authorsJson;
 
 // for the sourceDesc
 export function makeMsIndex(

@@ -193,7 +193,6 @@ export interface Work {
 }
 
 export interface WorkFull extends Work {
-  date_certainty: boolean;
   manuscripts: ShortRef[];
   name?: string;
   other_editions?: string | null;
@@ -213,9 +212,10 @@ interface RelPassage {
   jad_id: string;
   passage: string | null;
   position_in_work: string | null;
-  liturgical_references: { value: string; date: string }[];
+  liturgical_references: { value: string; date: string | null }[];
   text_paragraph: string | null;
   occurrence_found_in: string[];
+  text_taken_from: string[];
   sort_position?: number;
 }
 
@@ -321,6 +321,8 @@ export interface Cluster {
   name: string;
   jad_id: string;
   description: string;
+  from: string;
+  to: string;
   related_passages: [
     {
       id: number;

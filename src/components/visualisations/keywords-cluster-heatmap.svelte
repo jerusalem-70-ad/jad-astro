@@ -2,6 +2,7 @@
 import { onMount } from "svelte";
 import * as echarts from "echarts";
 import passages from "@/content/data/passagesForGraphs.json";
+import clusters from "@/content/row/cluster.json";
 import { filteredIds } from "@/stores/jad_store.ts";
 
 import { withBasePath } from "@/lib/withBasePath";
@@ -18,6 +19,9 @@ let heatmapData: {references: string[], items: string[], values: [number, number
 };
 let mode = "absolute";
 let passageCount = 0
+
+// get list of clusters order chronologically using the from
+const clusterList = Object.values(clusters).sort((a, b) => Number(a.from) - Number(b.from))
 
 // computed once: Marx wants only keywords with min 10 occurrences
 const allowedKeywords = (() => {
@@ -86,12 +90,9 @@ passageCount = passagesJson.length
       });
     });
   });
-// convert Set to array
-  const clustersArray = Array.from(clusterSet).sort((a, b) => {
-  const numA = parseInt(a);
-  const numB = parseInt(b);
-  return numA - numB;
-});
+// convert Set to array use the ordered row clusters (clusterList)
+const orderedClusters = clusterList.filter(c => clusterSet.has(c.name))
+  const clustersArray = orderedClusters.map(c => c.name);
 const keywordsArray = allowedKeywords
 
   const values: [number, number, number][] = []; // value has [X coordinates, Y coordinates, value to display]
