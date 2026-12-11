@@ -202,13 +202,23 @@ import CurrentFilters from "@/components/search/current-filters.svelte";
       </select>
     </div>
 
-    <div class="flex min-w-48 flex-1 gap-1">
+    <div class="flex min-w-48 flex-1 gap-1 relative">
       <input
         type="text"
         id="search-input"
         placeholder="Type your text query"
-        class="w-full p-2 border-3 border-brand-400 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+        class="w-full p-2 border-3 border-brand-400 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 "
       />
+      <p
+        id="searchError"
+        role="alert"
+        class="absolute top-full left-0 mt-3 z-50 px-4 py-2 rounded-md
+              bg-orange-600 text-white font-bold text-lg shadow-lg
+              before:content-[''] before:absolute before:-top-2 before:left-4
+              before:border-8 before:border-transparent before:border-t-0 before:border-b-orange-600"
+        hidden
+      ></p>
+
       <button
         id="search-button"
         class="bg-brand-400 text-brand-100 text-base font-semibold py-1 px-2 border border-brand-900 hover:bg-brand-600 rounded-sm cursor-pointer uppercase"
@@ -227,7 +237,7 @@ import CurrentFilters from "@/components/search/current-filters.svelte";
       </div>
 
       <section class="min-w-0 space-y-3">
-        <CurrentFilters client:load showNoske/>
+        <CurrentFilters client:load showNoske noske/>
         <div id="stats" class="py-2 text-center"></div>
         <div id="results" class=" p-2 md:p-4"></div>
         <div id="pagination" class="flex justify-center"></div>

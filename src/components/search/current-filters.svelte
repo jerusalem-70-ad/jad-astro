@@ -7,7 +7,7 @@
   import { noskeQuery, clearNoskeQuery } from "@/lib/search/search-state.ts";
   import { setQuery } from "@/stores/jad_store.ts";
 
-  let { showNoske = false } = $props();
+  let { showNoske = false, noske = false } = $props();
 
   const SEARCH_TYPE_LABELS: Record<string, string> = {
     simple: "Word",
@@ -115,8 +115,10 @@ function displayValue(field: ListKey, value: string) {
   class="flex min-h-12 items-center gap-3 rounded-lg border border-brand-200 border-l-4 border-l-brand-400
          bg-white px-3 py-2 text-sm shadow-sm"
 >
-{#if !hasAnything}
+{#if !hasAnything && !noske}
   <p class="text-neutral-600">No filters active, showing all passages.</p>
+{:else if !hasAnything && noske}
+  <p class="text-neutral-600">To show passages type a text query first.</p>
 {:else}
   <span
     class="flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-white"

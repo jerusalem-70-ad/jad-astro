@@ -118,11 +118,25 @@ class CustomNoskeSearch {
   async executeSearch(page = 1) {
     if (this.isSearching) return;
     this.isSearching = true;
+
     try {
       const searchInput = document.getElementById(this.searchInputId);
       const query = searchInput ? searchInput.value : "";
+
       if (!query) {
-        console.warn("No search query provided");
+        this.showSearchError("Please enter a search query.");
+        if (searchInput) searchInput.focus();
+        return;
+      }
+
+      if (
+        (this.searchType === "simple" || this.searchType === "lemma") &&
+        query.includes(" ")
+      ) {
+        this.showSearchError(
+          `For search mode "${this.searchType}" enter a single word. For more guidance read the 'How to use the linguistic search' section.`,
+        );
+        if (searchInput) searchInput.focus();
         return;
       }
 
@@ -137,6 +151,7 @@ class CustomNoskeSearch {
 
       this.hasSearched = true;
       this.currentPage = page;
+      this.clearSearchError();
       this.showLoading();
 
       let allowed;
@@ -519,6 +534,18 @@ class CustomNoskeSearch {
     if (resultsContainer) {
       resultsContainer.innerHTML = `<p class="error">Error: ${message}</p>`;
     }
+  }
+  // to show warning if user searches incorrectly
+  showSearchError(message) {
+    const errorEl = document.getElementById("searchError");
+    if (!errorEl) return;
+    errorEl.textContent = message;
+    errorEl.hidden = false;
+  }
+
+  clearSearchError() {
+    const errorEl = document.getElementById("searchError");
+    if (errorEl) errorEl.hidden = true;
   }
 }
 
