@@ -145,6 +145,7 @@ const steps = [1, 2, 3];
           </dt>
           <dd class="pl-5 p-2 bg-brand-50">
             {passage.position_in_work ? passage.position_in_work : "N/A"}
+            {passage.position_in_work != passage.bible_comm[0] ? ` – ${passage.bible_comm[0]}` : ""}
           </dd>
           <dt
             class="font-semibold text-brand-800 border-r border-neutral-300 p-2"
@@ -592,7 +593,7 @@ const steps = [1, 2, 3];
               passage.explicit_contemp_ref
                 ?  
                 (<dt class="font-semibold text-brand-800 border-r border-neutral-300 p-2">
-                  Contemporary Reference:
+                  Contemporary reference or other noteworthy detail:
                 </dt>
                 <dd class="pl-5 p-2">
                 {passage.explicit_contemp_ref}

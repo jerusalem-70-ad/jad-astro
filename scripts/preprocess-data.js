@@ -307,6 +307,7 @@ const passagesPlus = passages
       passage: passage.passage,
       work: workForPassage,
       position_in_work: passage.position_in_work,
+      bible_comm: passage.bible_comm.map(b => b.value),
       commented_bible_lvl0: bible_comm_lvl0,
       commented_bible_lvl1: bible_comm_lvl1,
       pages: passage.text_paragraph?.match(/p\. (\d+\w?)/)?.[1] || null,

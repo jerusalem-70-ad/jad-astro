@@ -259,6 +259,7 @@ export interface Passage {
   bibliography: string | null;
   work: Work[];
   position_in_work: string;
+  bible_comm: string[];
   commented_bible_lvl0: string[];
   commented_bible_lvl1: string[];
   pages: string | null;
