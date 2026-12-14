@@ -8,7 +8,8 @@ import type { Passage } from "@/types";
 import ChronologicalTree from "@/components/visualisations/chronological-tree.astro";
 import {addItalics} from "@/lib/utils.js";
 import AsideSearch from "@/components/aside-search.svelte";
-import ToggleAside from "@/components/toggle-aside.astro"
+import ToggleAside from "@/components/toggle-aside.astro";
+import PassageLink from "@/components/passage-link.svelte"
 
 export async function getStaticPaths() {
   const paths = Object.values(passages).map((passage) => ({
@@ -463,6 +464,8 @@ const steps = [1, 2, 3];
       <NavLink href={`/tools/text-comparisons/${passage.jad_id}`} class="cursor-pointer w-60 rounded-md text-center p-2 font-semibold bg-brand-800/90 hover:bg-brand-700 text-brand-50">
         Compare texts
       </NavLink>
+      <PassageLink id={passage.id} client:load/>
+    
     </div>
   )}
 </dd>
