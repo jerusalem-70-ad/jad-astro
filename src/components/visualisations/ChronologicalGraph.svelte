@@ -9,22 +9,20 @@ import GraphContainer from "@/components/visualisations/graph-container.svelte";
   import type { Graph } from "@/types/index";
 import type { GraphLink, GraphHandles, GraphNode } from "@/types/graph";
 import type { PreparedGraph } from "@/lib/graph/prepareGraph";
-import type { LayoutNode } from "@/lib/graph/initializeLayout";
 
   import { prepareGraph, getSourceNodeJadId, getTargetNodeJadId } from "@/lib/graph/prepareGraph";
-  import { initializeLayout } from "@/lib/graph/initializeLayout";
+  import { initializeLayout, type LayoutNode} from "@/lib/graph/initializeLayout";
   import { createSimulation } from "@/lib/graph/simulation";
   import { renderGraph, updateGraph } from "@/lib/graph/render";
   import { getLineageSet } from "@/lib/graph/lineage";
 
 import ChartNetwork from "@lucide/svelte/icons/chart-network";
-
-  export let mode: "card" | "featured" = "featured";
+let { mode = "featured" }: { mode?: "card" | "featured" } = $props();
 
 const data = graphData as unknown as Graph;   
 $dataPassagesGraph = data;
 
-  let container: HTMLDivElement;
+  let container: HTMLDivElement | undefined = $state();
   let prepared: PreparedGraph | null = null;
   let graph: GraphHandles | null = null;
   let tooltip: d3.Selection<HTMLDivElement, unknown, null, undefined> | null = null;
@@ -33,8 +31,12 @@ $dataPassagesGraph = data;
   let activeFilterIds: Set<string> | null = null;
 
   const totalPassages = data.nodes.length;
-  let allFilteredNodes = totalPassages; // shows everything when no filter is active
-  let falseDatePassages = 0;
+  let allFilteredNodes = $state(totalPassages); // shows everything when no filter is active
+  let falseDatePassages = $state(0);
+
+  // loading info
+  let loading = $state(true);
+let progress = $state(0);
 
   const nodeColor = "#6f2009";
   const filteredColor = "#86705f";
@@ -148,6 +150,7 @@ $dataPassagesGraph = data;
 
     // ---------- featured: build the graph ----------
     prepared = prepareGraph(data);
+    if (!container) return;
     const width = container.clientWidth;
     const height = width;
 
@@ -158,7 +161,6 @@ $dataPassagesGraph = data;
 
     const yScale = d3.scaleLinear().domain([50, 1600]).range([height - 5, 0]);
 
-    initializeLayout(prepared.nodes, width, yScale);
     const layoutNodes = initializeLayout(prepared.nodes, width, yScale);
     const layoutById = new Map(layoutNodes.map((n) => [n.jad_id, n]));
 
@@ -245,28 +247,50 @@ svg.on("dblclick", (event: MouseEvent) => {
   graph?.labelSelection.attr("opacity", 0);
 });
 
+const simulation = createSimulation(layoutNodes, width, yScale, rScale);
+simulation.stop(); // don't let d3 animate by itself
 
-    const simulation = createSimulation(layoutNodes, width, yScale, rScale);
-    simulation.on("tick", () => {
-      updateGraph({
-        ...graph!,
-        nodes: layoutNodes,
-        links: data.links,
-        nodeById: layoutById,
-      });
-      updateTooltipPosition();
-    });
+const totalTicks = Math.ceil(
+  Math.log(simulation.alphaMin()) / Math.log(1 - simulation.alphaDecay())
+);
+let done = 0;
+let cancelled = false;
 
-    // Apply a filter that was already active before the graph existed
-    if (activeFilterIds) highlightNodesByIds(activeFilterIds);
+function step() {
+  if (cancelled) return;
 
-    return () => {
-      unsubscribe();
-      simulation.stop();
-      svg.remove();
-      tooltip?.remove();
-    };
-  });
+  // Work for ~12 ms, then give the browser a chance to paint
+  const start = performance.now();
+  while (done < totalTicks && performance.now() - start < 12) {
+    simulation.tick(); // physics only, no DOM
+    done++;
+  }
+  progress = Math.round((done / totalTicks) * 100);
+
+  if (done < totalTicks) {
+    requestAnimationFrame(step); // continue in the next frame
+    return;
+  }
+
+  // Finished: draw once
+  updateGraph({ ...graph!, nodes: layoutNodes, links: data.links, nodeById: layoutById });
+
+  if (activeFilterIds) highlightNodesByIds(activeFilterIds);
+  // lock-node-from-filter code goes here
+
+  loading = false;
+}
+requestAnimationFrame(step);
+
+return () => {
+  cancelled = true;       // stops the loop if the user leaves the page mid-layout
+  unsubscribe();
+  simulation.stop();
+  svg.remove();
+  tooltip?.remove();
+};})
+
+  
 </script>
 
 {#if mode === "card"}
@@ -283,6 +307,7 @@ questions="How widely used was passage X?" />
       <ChartNetwork class="hidden lg:block m-auto h-24 w-24 text-brand-650" aria-hidden="true" />
   </GraphContainer>
 {:else}
+
   <div class="max-h-[calc(100vh-12rem)] overflow-y-auto rounded-md border bg-white p-4 shadow-sm">
     <GraphTitle {mode} title="Chronological graph" 
     what = "Displays all passages in chronological order. Node size reflects the level of connectedness, 
@@ -296,6 +321,21 @@ questions="How widely used was passage X?" />
       Showing {allFilteredNodes} from {totalPassages} passages
       {falseDatePassages > 0 ? `[for ${falseDatePassages} passages no date to plot]` : ""}
     </div>
-    <div id="graph-container" bind:this={container}></div>
+   <div class="relative">
+    
+      {#if loading}
+        <div
+          class="absolute inset-3 bg-white/85 text-center"
+          role="status"
+          aria-live="polite"
+        >
+          <p class="text-base font-medium text-gray-700">
+            Arranging {totalPassages} passages… {progress}%
+          </p>
+          <progress value={progress} max="100" class="mx-auto w-48"></progress>
+        </div>
+        {/if}
+        <div id="graph-container" bind:this={container}></div>
+    </div>
   </div>
 {/if}
