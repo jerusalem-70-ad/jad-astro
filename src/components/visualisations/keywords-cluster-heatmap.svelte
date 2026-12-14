@@ -167,23 +167,31 @@ const modes = [
 ];
 </script>
 
-<div class="relative bg-white border rounded-md shadow-sm w-full min-w-0 h-225 overflow-hidden">
- <div class="justify-self-end p-2" role="group" aria-label="Counting mode">
-     {#each modes as m}
-       <button
-         type="button"
-         on:click={() => (mode = m.value)}
-         aria-pressed={mode === m.value}
-         title={m.hint}
-         class="px-3 py-1 font-semibold first:rounded-l-md last:rounded-r-md shadow-sm
-           {mode === m.value
-             ? 'bg-brand-700 text-white'
-             : 'bg-brand-600/60 text-white hover:bg-brand-500'}"
-       >
-         {m.label}
-       </button>
-     {/each}
-   </div>
- 
-    <div bind:this={container} class="absolute w-full h-225"></div>
+<div class="bg-white border rounded-md shadow-sm w-full min-w-0 overflow-hidden">
+  <!-- Buttons live OUTSIDE the scroller, so they stay visible while the heatmap scrolls -->
+  <div class="flex justify-end p-2" role="group" aria-label="Counting mode">
+    {#each modes as m}
+      <button
+        type="button"
+        on:click={() => (mode = m.value)}
+        aria-pressed={mode === m.value}
+        title={m.hint}
+        class="px-3 py-1 font-semibold first:rounded-l-md last:rounded-r-md shadow-sm
+          {mode === m.value
+            ? 'bg-brand-700 text-white'
+            : 'bg-brand-600/60 text-white hover:bg-brand-500'}"
+      >
+        {m.label}
+      </button>
+    {/each}
+  </div>
+
+  <!-- 1. Scroll viewport: as wide as the page, scrolls sideways when content is wider -->
+  <div class="overflow-x-auto overflow-y-hidden">
+    <!-- 2. Inner box: never narrower than 1600px, and the positioning reference for the heatmap -->
+    <div class="relative min-w-[1600px] h-225">
+      <!-- 3. Heatmap fills the inner box -->
+      <div bind:this={container} class="absolute inset-0"></div>
+    </div>
+  </div>
 </div>
