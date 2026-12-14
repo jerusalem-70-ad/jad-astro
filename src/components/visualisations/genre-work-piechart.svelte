@@ -56,13 +56,21 @@ pieData = Array.from(genreCounts, ([name, value]) => ({
 // console.log("pieData", pieData);
 }
 onMount(() => {
-    chart = echarts.init(container);
-    chart.setOption(getPieChartOption([], "works", 0, mode));
+    const observer = new ResizeObserver(() => {
+      // Container still hidden: do nothing
+      if (container.clientWidth === 0 || container.clientHeight === 0) return;
+
+      if (!chart) {
+        chart = echarts.init(container);
+        chart.setOption(getPieChartOption([], "works", 0, mode));
 
     // Only in featured mode. In a card the click should bubble up to the
     // <button> in VizArea, which promotes the card to the center.
      if (mode === "featured") {
       chart.on("click", (params: any) => {
+         // Skip navigation on touch devices
+        if (window.matchMedia("(hover: none)").matches) return;
+
         if (params.data) {
           window.location.href = withBasePath(
             `/advanced-search?JAD-temp[refinementList][work.genre][0]=${params.data.name}`
@@ -70,12 +78,15 @@ onMount(() => {
         }
       });
    }
+ } else {
+        chart.resize();
+      }
+    });
 
-    const ro = new ResizeObserver(() => chart?.resize());
-    ro.observe(container);
+    observer.observe(container);
 
     return () => {
-      ro.disconnect();
+      observer.disconnect();
       chart?.dispose();
     };
   });
@@ -96,5 +107,5 @@ onMount(() => {
   questions = "What genres had the works written in Paris in the 12th c.? What genre have works 
   where a particular keyword occurs?"
   />
-      <div bind:this={container} class={mode === "featured" ? "w-full h-225": "h-40 w-full"}></div>
+      <div bind:this={container} class={mode === "featured" ? "w-full h-96 md:h-225": "hidden lg:block h-40 w-full"}></div>
    </GraphContainer>

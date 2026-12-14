@@ -57,28 +57,41 @@ $: {
 
 
 onMount(() => {
-  chart = echarts.init(container);
- chart.setOption(getPieChartOption([], "keywords", 0, mode));
-  // clickable pies only as feature
- if (mode === "featured") {
-      chart.on("click", (params: any) => {
-        if (params.data) {
-          window.location.href = withBasePath(
-          `/advanced-search?JAD-temp[refinementList][keywords][0]=${params.data.name}`
-        );
+  const observer = new ResizeObserver(() => {
+      // Container still hidden: do nothing
+      if (container.clientWidth === 0 || container.clientHeight === 0) return;
+
+      if (!chart) {
+        chart = echarts.init(container);
+        chart.setOption(getPieChartOption([], "keywords", 0, mode));
+          // clickable pies only as feature
+        
+            if (mode === "featured") {
+              chart.on("click", (params: any) => {
+                // Skip navigation on touch devices
+                if (window.matchMedia("(hover: none)").matches) return;
+
+                if (params.data) {
+                  window.location.href = withBasePath(
+                  `/advanced-search?JAD-temp[refinementList][keywords][0]=${params.data.name}`
+
+                  );
+                }
+              });
+          }
         }
-      });
-  }
+      else {
+        chart.resize();
+        }
+    });
 
-  const resize = () => chart?.resize();
-  window.addEventListener("resize", resize);
-  
+    observer.observe(container);
 
-   return () => {
-    window.removeEventListener("resize", resize);
-    chart?.dispose();
-  };
-});
+    return () => {
+      observer.disconnect();
+      chart?.dispose();
+    };
+  });
 
 $: if (chart) {
   chart.setOption(getPieChartOption(pieData, "keywords", passageCount, mode));
@@ -98,10 +111,7 @@ $: if (chart) {
     so filtering for keywords e.g. 'Martyrdom' AND 'Crusading' will show also other keywords attached to 
     the filtered passages."
     />
-      <div
-        id="keywords-piechart"
-        bind:this={container}
-        class={mode === "featured" ? "w-full h-225": "h-40 w-full"}
+      
+      <div bind:this={container} class={mode === "featured" ? "w-full h-96 md:h-225": "hidden lg:block h-40 w-full"}></div>
 
-      ></div>
 </GraphContainer>

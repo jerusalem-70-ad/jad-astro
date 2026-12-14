@@ -42,29 +42,37 @@ let passageCount = 0;
     }
    
     onMount(() => {
-    chart = echarts.init(container);
-    chart.setOption(getPieChartOption([], "references", 0, mode));
+    const observer = new ResizeObserver(() => {
+      // Container still hidden: do nothing
+      if (container.clientWidth === 0 || container.clientHeight === 0) return;
 
-     if (mode === "featured") {
-      chart.on("click", (params: any) => {
-        if (params.data) {
-          window.location.href = withBasePath(
-          `/advanced-search?JAD-temp[hierarchicalMenu][biblical_ref_lvl0][0]=${params.data.name}`
-        );
+      if (!chart) {
+        chart = echarts.init(container);
+        chart.setOption(getPieChartOption([], "references", 0, mode));
+
+        if (mode === "featured") {
+          chart.on("click", (params: any) => {
+            // Skip navigation on touch devices
+            if (window.matchMedia("(hover: none)").matches) return;
+
+            if (params.data) {
+              window.location.href = withBasePath(
+              `/advanced-search?JAD-temp[hierarchicalMenu][biblical_ref_lvl0][0]=${params.data.name}`
+            );
+            }
+          });
+          }
+
+      }
+      else {
+        chart.resize();
         }
-      });
-    }
+    });
 
-     const resize = () => chart?.resize();
-  window.addEventListener("resize", resize);
-
-  
-
-    const ro = new ResizeObserver(() => chart?.resize());
-    ro.observe(container);
+    observer.observe(container);
 
     return () => {
-      ro.disconnect();
+      observer.disconnect();
       chart?.dispose();
     };
   });
@@ -89,7 +97,7 @@ let passageCount = 0;
  
   <div
         id="bible-piechart" bind:this={container}
-        class={mode === "featured" ? "w-full h-225": "h-40 w-full"}
+        class={mode === "featured" ? "w-full h-96 md:h-225": "hidden lg:block h-40 w-full"}
     >
   </div>
 </GraphContainer>

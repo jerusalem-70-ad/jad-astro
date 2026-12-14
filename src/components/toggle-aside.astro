@@ -7,11 +7,12 @@ const { title = "FILTER" } = Astro.props;
 <div
   data-toggle-aside
   data-open="true"
-  class="group/aside grid grid-cols-[16rem_1fr] items-start gap-2 transition-all duration-300
-         data-[open=false]:grid-cols-[3rem_1fr] pb-3"
+  class="group/aside grid grid-cols-[3rem_1fr] lg:grid-cols-[16rem_1fr]
+         lg:data-[open=false]:grid-cols-[3rem_1fr]
+         items-start gap-2 transition-all duration-300 pb-3"
 >
-  <!-- Left column: toggle button + filter panel -->
-  <div class="sticky lg:top-25 grid content-start gap-0.5">
+<!-- Left column: toggle button + filter panel -->
+    <div class="relative z-30 grid content-start gap-0.5">
     <button
       type="button"
       data-toggle-button
@@ -41,9 +42,12 @@ const { title = "FILTER" } = Astro.props;
     </button>
 
    
-    <div
+   <div
       id="filter-aside"
-      class="sticky top-25 max-h-[calc(100vh-9rem)] overflow-y-auto px-3
+      class="absolute left-0 top-full z-30 w-64 max-h-[calc(100vh-9rem)] overflow-y-auto
+             rounded-md bg-white px-3 py-2 shadow-lg
+             lg:static lg:w-auto lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none
+             lg:top-25 lg:px-3
              group-data-[open=false]/aside:hidden"
     >
       <slot name="aside" />
@@ -57,18 +61,24 @@ const { title = "FILTER" } = Astro.props;
 </div>
 
 <script>
-    document.addEventListener("astro:page-load", () => {
-  document.querySelectorAll("[data-toggle-aside]").forEach((root) => {
-    const button = root.querySelector("[data-toggle-button]");
-    if(!button) return
-    button.addEventListener("click", () => {
-      const isOpen = root.getAttribute("data-open") !== "false";
-      const nextOpen = !isOpen;
+  document.addEventListener("astro:page-load", () => {
+    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
 
-      root.setAttribute("data-open", String(nextOpen));
-      button.setAttribute("aria-expanded", String(nextOpen));
-      button.setAttribute("aria-label", nextOpen ? "Hide filters" : "Show filters");
+    document.querySelectorAll<HTMLElement>("[data-toggle-aside]").forEach((root) => {
+      const button = root.querySelector<HTMLButtonElement>("[data-toggle-button]");
+      if (!button) return;
+
+      const setOpen = (open: boolean) => {
+        root.dataset.open = String(open);
+        button.setAttribute("aria-expanded", String(open));
+        button.setAttribute("aria-label", open ? "Hide filters" : "Show filters");
+      };
+
+      setOpen(isDesktop); // initial state: open on desktop, closed on mobile
+
+      button.addEventListener("click", () => {
+        setOpen(root.dataset.open === "false");
+      });
     });
   });
-})
 </script>

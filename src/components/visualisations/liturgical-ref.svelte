@@ -36,27 +36,40 @@ passageCount = passagesJson.length
 }
 
 onMount(() => {
-  chart = echarts.init(container);
-  chart.setOption(getPieChartOption([], "references", 0, mode));
-
-   if (mode === "featured") {
-      chart.on("click", (params: any) => {
-        if (params.data) {
-          window.location.href = withBasePath(
-            `/advanced-search?JAD-temp[refinementList][liturgical_references][0]=${params.data.name}`
-            );
-        }
-      });
-   }
-  const resize = () => chart?.resize();
-  window.addEventListener("resize", resize);
   
+    const observer = new ResizeObserver(() => {
+      // Container still hidden: do nothing
+      if (container.clientWidth === 0 || container.clientHeight === 0) return;
 
-   return () => {
-    window.removeEventListener("resize", resize);
-    chart?.dispose();
-  };
-});
+      if (!chart) {
+        chart = echarts.init(container);
+        chart.setOption(getPieChartOption([], "references", 0, mode));
+
+        if (mode === "featured") {
+          chart.on("click", (params: any) => {
+            // Skip navigation on touch devices
+            if (window.matchMedia("(hover: none)").matches) return;
+
+            if (params.data) {
+              window.location.href = withBasePath(
+                `/advanced-search?JAD-temp[refinementList][liturgical_references][0]=${params.data.name}`
+                );
+            }
+          });
+      }
+ } else {
+        chart.resize();
+      }
+    });
+
+    observer.observe(container);
+
+    return () => {
+      observer.disconnect();
+      chart?.dispose();
+    };
+  });
+
 
 $: if (chart) {
   chart.setOption(getPieChartOption(pieData, "references", passageCount, mode));
@@ -77,7 +90,8 @@ questions="When was a particular theme (e.g. keyword 'Martyrdom') discussed?"/>
    
     <div
         id="liturgical-piechart" bind:this={container}
-        class={mode === "featured" ? "w-full h-225": "h-40 w-full"}
+        class={mode === "featured" ? "w-full h-96 md:h-225": "hidden md:block h-40 w-full"}
+
 
     >
   </div>

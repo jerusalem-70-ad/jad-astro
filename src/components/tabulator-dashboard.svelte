@@ -54,7 +54,7 @@ import GraphContainer from "@/components/visualisations/graph-container.svelte";
       layout: "fitColumns",
       responsiveLayout: "collapse",
       pagination: true,
-      paginationSize: 25,
+      paginationSize: 15,
       paginationSizeSelector: [10, 25, 50, 100],
       placeholder: "No passages match the current filters",
     });
@@ -138,14 +138,14 @@ import GraphContainer from "@/components/visualisations/graph-container.svelte";
         </div>
       </div>
 
-      <div bind:this={container} class="passages-table w-full"></div>
+      <div bind:this={container} class="passages-table max-w-full overflow-x-auto"></div>
     </div>
   {:else}
-    <div class="grid h-30 ">
+    <div class="grid lg:h-30 ">
       <p class="flex items-center justify-center text-xs text-neutral-600">
         {passageCount} passages
       </p>
-        <Table class="m-auto h-24 w-24 text-brand-650" aria-hidden="true" />
+        <Table class="hidden lg:block m-auto h-24 w-24 text-brand-650" aria-hidden="true" />
     </div>
 
   {/if}

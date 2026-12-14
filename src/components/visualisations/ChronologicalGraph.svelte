@@ -280,7 +280,7 @@ of the selected passage. Combine the filters to make a selection of passages."
 why="Provides a bird's-eye view of the entire data set."
 questions="How widely used was passage X?" />
     <p class="text-xs text-neutral-600">Showing {allFilteredNodes} from {totalPassages} passages</p>
-      <ChartNetwork class="m-auto h-24 w-24 text-brand-650" aria-hidden="true" />
+      <ChartNetwork class="hidden lg:block m-auto h-24 w-24 text-brand-650" aria-hidden="true" />
   </GraphContainer>
 {:else}
   <div class="max-h-[calc(100vh-12rem)] overflow-y-auto rounded-md border bg-white p-4 shadow-sm">

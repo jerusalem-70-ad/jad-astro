@@ -41,7 +41,8 @@ export function getPieChartOption(
   const tooltipFormatter = (params: any) =>
     `<strong>${params.data.name}</strong><br/>
      <span>${valueType === "works" ? "Works" : "Passages"}: ${params.data.value}</span>
-     <span> (${params.percent}%)</span>`;
+     <span> (${params.percent}%)</span>
+     `;
 
   // ---------- CARD MODE: just the pie, tooltip on hover ----------
   if (mode === "card") {
@@ -70,11 +71,14 @@ export function getPieChartOption(
       animation: false,
     };
   }
+  // data for subtitle
+  const summary = getPieSummary(pieData, valueType);
+  const total = `total filtered passages: ${allFilteredPassages}`;
 
   // ---------- FEATURED MODE: full options legend toolbox etc ----------
   return {
     title: {
-      subtext: `${getPieSummary(pieData, valueType)} || total filtered passages: ${allFilteredPassages}`,
+      subtext: `${summary} || ${total}`, // desktop: one line
       left: "center",
       subtextStyle: { fontSize: 16, color: "#364153", fontWeight: 500 },
     },
@@ -112,7 +116,24 @@ export function getPieChartOption(
         query: { maxWidth: 600 },
         option: {
           legend: { orient: "horizontal", left: "center", top: "bottom" },
-          series: [{ radius: "50%" }],
+          title: {
+            subtext: `${summary}\n${total}`, // mobile: two lines
+            subtextStyle: { fontSize: 14 },
+          },
+          series: [
+            {
+              radius: "80%",
+              label: { show: false },
+              labelLine: { show: false },
+              emphasis: { showLabel: false },
+            },
+          ],
+        },
+      },
+      {
+        query: { minWidth: 1600 },
+        option: {
+          legend: { orient: "vertical", top: "center" },
         },
       },
     ],
@@ -120,7 +141,7 @@ export function getPieChartOption(
     toolbox: {
       show: true,
       orient: "vertical",
-      right: 30,
+      right: 10,
       top: 20,
       itemSize: 20,
       itemGap: 20,
