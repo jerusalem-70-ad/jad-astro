@@ -280,7 +280,7 @@ class CustomNoskeSearch {
     const urlDashboard = withBasePath("/tools/dashboard");
     let html = '<div class="search-results">';
     html += `
-      <div class="flex justify-end gap-3 py-3">
+      <div class="grid md:flex justify-end md:gap-3 gap-1 md:py-3 py-1">
       <a class="py-2 px-4 font-semibold bg-brand-600 hover:bg-brand-500 text-brand-50 rounded-md" 
          href="${urlDashboard}">
           See results in dashboard
