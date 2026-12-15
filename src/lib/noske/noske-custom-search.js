@@ -48,33 +48,13 @@ class CustomNoskeSearch {
       this.handleFacetChange(ids),
     );
 
-    this.leaving = false;
-
-    // 1. the user pressed "Reset text query" (the store was set to null)
+    // on linguistic search page user pressed "Reset text query" (the store was set to null)
     this.unsubscribeQuery = noskeQuery.subscribe((q) => {
-      if (q !== null || this.leaving || !this.hasSearched) return;
-
+      if (q !== null || !this.hasSearched) return;
       const onMyPage = document.getElementById(this.searchInputId) !== null;
-      this.resetSearch(); // always forget our own state
-      if (onMyPage) allowedIds.set([]); // reset allowedIds only on linguistic search page
-    });
-
-    // 2. the user navigates somewhere: keep the ids only for the dashboard
-    this.onBeforeNavigate = (event) => {
-      const clean = (p) => p.replace(/\/$/, "");
-      if (clean(event.to.pathname) === clean(withBasePath("/tools/dashboard")))
-        return;
-
-      this.leaving = true; // so (1) does not set allowedIds back to []
       this.resetSearch();
-      clearNoskeQuery();
-      filteredIds.set(new Set()); // or your store's initial value
-      this.leaving = false;
-    };
-    document.addEventListener(
-      "astro:before-preparation",
-      this.onBeforeNavigate,
-    );
+      if (onMyPage) allowedIds.set([]);
+    });
 
     this.init();
   }

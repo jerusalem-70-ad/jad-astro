@@ -81,13 +81,13 @@ const CHILD_FIELD = Object.fromEntries(
 ) as Partial<Record<ListKey, string>>;
 
 // Store key -> Typesense field name.
-// The list filters come from filter-config.ts, only these two are special.
+// There are common filters (in filter-config.ts) and two special:
 export const FIELD_MAP = {
   rec_id: "rec_id",
   connectedness: "connectedness",
   ...Object.fromEntries(LIST_FILTERS.map((f) => [f.key, f.facet])),
 } as Record<ListKey, string>;
-
+// in diff places we use different filters -> compare,
 // Only the fields that have a list in the UI need facet counts
 const FACET_FIELDS = LIST_FILTERS.map((f) => f.facet).join(",");
 
@@ -231,7 +231,7 @@ function buildFilterBy(
 // ---------- Searches ----------
 
 /**
- * Search used by the dashboard: all matching ids go into the filteredIds store.
+ * general search: all matching ids go into the filteredIds store.
  * Returns the response of the first page (it holds the facet counts).
  */
 export async function runSearch(
@@ -249,8 +249,8 @@ export async function runSearch(
  * Uses the stale-query token, so do not call it in parallel
  * with other searches (use fetchFacetsWithout for facets).
  *
- * mode "ids":  ALL matching ids + facet counts
- * mode "hits": ONE page of hits (+ facet counts on page 1)
+ * mode "ids":  ALL matching ids + facet counts (for visualisaitons in dashboard)
+ * mode "hits": ONE page of hits (+ facet counts on page 1) (for advacned search hits)
  */
 export async function searchTypesense(
   filters: Filters,
