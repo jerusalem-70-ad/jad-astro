@@ -58,6 +58,11 @@ const statusConfig = {
 const status = statusConfig[passage.status as keyof typeof statusConfig];
 const steps = [1, 2, 3];
 
+//check if pssage is so called 'fllagship'
+const flagship = passage.keywords
+  .flatMap(group => group.subkeywords ?? [])   
+  .find(sub => sub.label === "Flagship");     
+
 ---
 
 <PageLayout title=`passage #${passage.id.toString()}`>
@@ -423,11 +428,27 @@ const steps = [1, 2, 3];
   
 </div>
 </dd>
-              {passage.source_passage.length > 0 || usedBy.length > 0 ? (
-            <dt
-            class="hidden sm:block font-semibold text-brand-800 border-r border-neutral-300 p-2 bg-brand-50"
+  {passage.source_passage.length > 0 || usedBy.length > 0 ? (
+   <dt class="flex gap-0.5 font-semibold text-brand-800 border-r border-neutral-300 p-2 bg-brand-50"
           >
-            Transmission:
+            
+            Transmission 
+            {flagship && (
+             <span class="relative group">
+                <NavLink
+                  href={`/data/keywords/${flagship.jad_id}`}
+                  class="rounded-full bg-amber-500/50 px-2 py-0.5 text-sm text-brand-950 hover:bg-brand-300 hover:text-white transition-colors"
+                >
+                  {flagship.label}
+                </NavLink>
+
+                {flagship.description && (
+                  <span class="pointer-events-none hidden absolute left-0 top-full z-30 mt-2 w-max max-w-[320px] rounded border border-brand-700 bg-brand-50 p-2 text-sm italic text-brand-900 shadow-lg sm:group-hover:block">
+                    {flagship.description}
+                  </span>
+                )}
+              </span>
+            )}
           </dt>
          <dd class="hidden sm:block pl-5 p-2 bg-brand-50">
   {passage.transmission_graph && (
