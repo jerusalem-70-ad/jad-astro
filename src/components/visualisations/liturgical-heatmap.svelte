@@ -3,8 +3,8 @@ import { onMount } from "svelte";
 import * as echarts from "echarts";
 import passages from "@/content/data/passagesForGraphs.json";
 import { filteredIds } from "@/stores/jad_store.ts";
+ import { advancedSearchUrl } from "@/lib/search/url-state.ts";
 
-import { withBasePath } from "@/lib/withBasePath";
 import { getHeatMapOption } from "@/components/visualisations/helpers.ts";
 
 import row_liturgical_references from "@/content/row/liturgical_references.json"
@@ -146,17 +146,14 @@ $: if (chart) {
   chart.setOption(getHeatMapOption(heatmapData, "feasts", passageCount), true);
 }
 
-function handleClick(params: any) {
-  if (!params.value) return;
+ function handleClick(params: any) {
+    if (!params.value) return;
+    const [refIndex] = params.value;
+    const ref = heatmapData.items[refIndex].toLowerCase();
+    if (!ref) return;
 
-  const [refIndex] = params.value;
-  const ref = heatmapData.items[refIndex];
-  if (!ref) return;
-
-  window.location.href = withBasePath(
-    `/advanced-search?JAD-temp[refinementList][liturgical_references][0]=${encodeURIComponent(ref)}`
-  );
-};
+    window.location.href = advancedSearchUrl({ lit_ref: [ref] });
+  }
 const modes = [
   { value: "absolute", label: "Absolute numbers", hint: "Number of passages per keyword." },
   { value: "relative", label: "% per century", hint: "Percentage of passages per century." }

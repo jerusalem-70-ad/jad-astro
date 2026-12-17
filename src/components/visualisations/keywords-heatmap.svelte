@@ -3,8 +3,8 @@ import { onMount } from "svelte";
 import * as echarts from "echarts";
 import passages from "@/content/data/passagesForGraphs.json";
 import { filteredIds } from "@/stores/jad_store.ts";
+ import { advancedSearchUrl } from "@/lib/search/url-state.ts";
 
-import { withBasePath } from "@/lib/withBasePath";
 import { getHeatMapOption } from "@/components/visualisations/helpers.ts";
 
 let container: HTMLDivElement;
@@ -149,16 +149,13 @@ function handleClick(params: any) {
 
   const [keywordIndex, centuryIndex] = params.value;
 
-  const keyword = heatmapData.items[keywordIndex];
+  const keyword = heatmapData.items[keywordIndex].toLowerCase();
   const century = heatmapData.references[centuryIndex];
 
   if (!keyword || !century) return;
 
- const uriparams = new URLSearchParams();
-uriparams.set("JAD-temp[refinementList][keywords][0]", keyword);
-uriparams.set("JAD-temp[refinementList][work.date.century][0]", century);
-
-window.location.href = withBasePath(`/advanced-search?${uriparams.toString()}`);
+ 
+window.location.href = advancedSearchUrl({ keywords: [keyword] , century: [century]});
 };
 const modes = [
   { value: "absolute", label: "Absolute numbers", hint: "Number of passages per keyword." },

@@ -4,11 +4,7 @@ import { downloadCsv, downloadHtml } from "@/lib/noske/download-results";
 import { withBasePath } from "@/lib/withBasePath";
 import { fetchPassages } from "@/lib/noske/download-results";
 import { filteredIds, resetFilters } from "@/stores/jad_store.ts";
-import {
-  allowedIds,
-  noskeQuery,
-  clearNoskeQuery,
-} from "@/lib/search/search-state.ts";
+import { allowedIds, noskeQuery } from "@/lib/search/search-state.ts";
 let currentQuery = "";
 
 // true if both lists hold the same ids (null = "no restriction")

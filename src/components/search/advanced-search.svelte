@@ -7,11 +7,17 @@
   import SearchStats from "@/components/search/search-stats.svelte";
   import SearchHits from "@/components/search/search-hits.svelte";
   import NavLink from "@/components/nav-link.svelte"
+import { applyUrlFilters, startUrlSync } from "@/lib/search/url-state.ts";
+
 
   import SlidersHorizontal from "@lucide/svelte/icons/sliders-horizontal";
 
   // On small screens the filters are hidden behind a button
   let showFilters = $state(false);
+
+  // read search params from url if any
+applyUrlFilters();
+ $effect(() => startUrlSync()); 
 </script>
 
 <SearchController />

@@ -7,10 +7,13 @@ import About from "@/components/ui/chart-about.astro"
 import ToggleAside from '@/components/toggle-aside.astro';
 import Article from '@/components/article.astro';
 import SearchPanel from "@/components/search/search-panel.svelte"
+import SearchController from "@/components/search/search-controller.svelte";
 
 
 ---
  <PageLayout title="keywords heatmap">
+    <SearchController collectIds client:only="svelte"/>
+
    <ToggleAside>
         <SearchPanel slot="aside" client:only="svelte" />
     <Article wide={true} slot="main" mainTitle="Keywords Heatmap">

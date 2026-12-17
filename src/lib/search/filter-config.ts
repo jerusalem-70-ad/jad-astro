@@ -44,20 +44,6 @@ export const LIST_FILTERS: ListFilterConfig[] = [
     modes: ["NOT"],
   },
   {
-    key: "place",
-    facet: "work.author.place.value",
-    title: "Place",
-    modes: ["NOT"],
-    help: "Place where the work was written.",
-  },
-  {
-    key: "century",
-    title: "Century",
-    facet: "work.date.century",
-    help: "Century when the work was written.",
-    modes: ["OR", "AND", "NOT"],
-  },
-  {
     key: "manuscripts",
     title: "Manuscripts",
     facet: "manuscripts",
@@ -85,6 +71,20 @@ export const LIST_FILTERS: ListFilterConfig[] = [
     childFacet: "comm_bible_lvl1",
     title: "Commented Bible",
     help: "Biblical place commented upon in the passages",
+    modes: ["OR", "AND", "NOT"],
+  },
+  {
+    key: "place",
+    facet: "work.author.place.value",
+    title: "Place",
+    modes: ["NOT"],
+    help: "Place where the work was written.",
+  },
+  {
+    key: "century",
+    title: "Century",
+    facet: "work.date.century",
+    help: "Century when the work was written.",
     modes: ["OR", "AND", "NOT"],
   },
 ];
