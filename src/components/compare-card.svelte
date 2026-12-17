@@ -82,23 +82,25 @@ return data;
 </script>
 
 
-<form onsubmit={loadPassage} class="my-4 flex gap-2">
-  <label for="passageId" class="sr-only">Passage ID:</label>
-  <input
-    id="passageId"
-    bind:value={inputId}
-    placeholder="Enter passage ID"
-    class="border border-neutral-300 rounded-md p-2"
-  />
-
-  <button
-    type="submit"
-    class="bg-brand-650 text-brand-50 hover:bg-brand-400 px-3 py-1 rounded-sm"
-  >
-    Show additional passage
-  </button>
-</form>
-
+<div class="grid grid-cols-[auto_1fr] gap-2 items-center">
+  <form onsubmit={loadPassage} class="my-4 flex gap-2">
+    <label for="passageId" class="sr-only">Passage ID:</label>
+    <input
+      id="passageId"
+      bind:value={inputId}
+      placeholder="Enter passage ID"
+      class="border border-neutral-300 rounded-md p-2"
+    />
+  
+    <button
+      type="submit"
+      class="bg-brand-650 text-brand-50 hover:bg-brand-400 px-3 py-1 rounded-sm"
+    >
+      Show additional passage
+    </button>
+  </form>
+  <p class="text-sm text-neutral-700">If you want to add another passage to compare with, search for the passage using the left sidebar (search by author, work or text query) and enter the passage's number in the input box here.</p>
+</div>
   {#if error}
     <p class="text-brand-600 font-bold">{error}</p>
   {/if}
