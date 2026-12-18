@@ -23,6 +23,7 @@ function keepsState(from: URL, to: URL): boolean {
   const t = clean(to.pathname);
   if (t === DASHBOARD && SEARCH_PAGES.includes(f)) return true; // from searches to dashboard
   if (isPassage(f) && isPassage(t)) return true; // aside persists between detail pages
+  if (isPassage(f) && t === DASHBOARD) return true; // from passage to dashboard
   if (isComparePassage(f) && isComparePassage(t)) return true; // aside persists between compare pages
   return false;
 }
