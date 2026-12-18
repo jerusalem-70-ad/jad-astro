@@ -3,17 +3,16 @@ import PageLayout from "@/layouts/page-layout.astro";
 import passages from "@/content/data/passages.json";
 import Article from "@/components/article.astro";
 import type { Passage } from "@/types";
-import PassageCard from "@/components/passage-card.svelte";
-import CompareCard from "@/components/compare-card.svelte";
+import ComparisonGrid from "@/components/comparison-grid.svelte";
 import AsideSearch from "@/components/aside-search.svelte";
 import ToggleAside from "@/components/toggle-aside.astro";
 
 import ChronologicalTree from "@/components/visualisations/chronological-tree.astro";
-
+import type { SlimPassage } from "@/types";
 
 
 export async function getStaticPaths() {
-  const paths = Object.values(passages).map((passage) => ({
+  const paths = passages.map((passage) => ({
     params: { id: passage.jad_id.toString() },
     props: { data: passage as Passage },
   }));
@@ -23,11 +22,8 @@ export async function getStaticPaths() {
 const { data: passage } = Astro.props;
 
 // keep only the fields the card needs
-type SlimInput = Pick<
-  Passage,
-  "id" | "jad_id" | "work" | "position_in_work" | "text_paragraph"
->;
-const toSlim = (p: SlimInput) => ({
+
+const toSlim = (p: SlimPassage) => ({
   id: p.id,
   jad_id: p.jad_id,
   work: p.work,
@@ -39,7 +35,7 @@ const sources = passages
   .filter((p) => passage.source_passage?.some((source) => source.id === p.id))
   .map(toSlim);
 
-const usedBy = Object.values(passages)
+const usedBy = passages
   .filter((item) => item.source_passage?.some((source) => source.id === passage.id))
   .map(toSlim);
 
@@ -65,28 +61,21 @@ const shortTitle = passage.work?.[0]?.author?.length > 0
         This page shows the text of a passage and its sources and derivatives, as recorded in 
         the database. In the left sidebar, you can search for passages by author or work title. Click on a passage in the list shows the text of the passage and its sources and derivatives if any. </p>
      {passage.transmission_graph && (
-      <details name="extraPanel">
-      <summary
-        class="rounded-md py-2 px-4 bg-brand-400 text-brand-100 hover:bg-brand-700 hover:text-brand-50 transition cursor-pointer mb-4 select-none"
-      >
-        Transmission Graph
-      </summary>
-      <ChronologicalTree transmissionGraph={passage.transmission_graph} height={600} />     
-    </details>
+      <details>
+        <summary
+          class="rounded-md py-2 px-4 bg-brand-400 text-brand-100 hover:bg-brand-700 hover:text-brand-50 transition cursor-pointer select-none"
+        >
+          Transmission Graph
+        </summary>
+        <ChronologicalTree transmissionGraph={passage.transmission_graph} height={600} />     
+      </details>
       )}
-        <div class="w-full mx-auto grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-3 items-start">
-        {sources.length > 0 && (
-            sources.map((sourceP) => (
-            <PassageCard client:only="svelte" passage={sourceP} type="source" />
-        )))}
-        <PassageCard client:only="svelte"  passage={slimPassage} type="main" />
-        {usedBy.length > 0 && (
-            usedBy.map((usedP) => (
-                <PassageCard  client:only="svelte" passage={usedP} type="derivative" />
-            ))           
-        )}
-    </div>
-    <CompareCard client:only="svelte"/>
+        <ComparisonGrid
+        client:only="svelte"
+        sources={sources}
+        main={slimPassage}
+        derivatives={usedBy}
+      />
     </Article>
   </ToggleAside>
 </PageLayout>

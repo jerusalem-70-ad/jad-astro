@@ -285,6 +285,11 @@ export interface Passage {
   biblical_ref_lvl1: string[];
   transmission_graph: TransmissionGraph;
 }
+
+export type SlimPassage = Pick<
+  Passage,
+  "id" | "jad_id" | "work" | "position_in_work" | "text_paragraph"
+>;
 export interface Mss_occurrences {
   manuscript: string;
   jad_id: string;
