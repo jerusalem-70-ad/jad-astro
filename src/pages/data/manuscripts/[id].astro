@@ -104,7 +104,7 @@ const { data: manuscript } = Astro.props;
            manuscript.related_passages.map(p => p.passage.map((passage) => (
                   <li>
                     <NavLink href={`/data/passages/${passage.jad_id}`}>
-                      <span>({passage.id})</span>
+                      <span>({passage.id})</span>{" "}
                       <span class="italic">
                         {passage.passage.slice(0, 150)} ...
                       </span>

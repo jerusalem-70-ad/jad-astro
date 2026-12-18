@@ -26,6 +26,27 @@ import { Image } from "astro:assets";
             commentaries.
           </p>
     </div>
+     <div class="md:w-2xl sm:w-lg w-xs mx-auto grid items-center">
+          <NavLink href="/about/historical-event" class="no-underline">
+            <article class="relative group overflow-hidden rounded-md shadow-md text-center">
+              <!-- Background image  -->
+              <div class="absolute inset-0">
+                <Image src={cardImage1} alt="" class="w-full h-full object-cover" />
+                <div class="absolute inset-0 bg-black opacity-25"></div>
+              </div>
+              <!-- Text content of the card -->
+              <div
+                class="relative z-10 h-full flex items-center justify-center transition-transform duration-300 transform hover:backdrop-blur-xs bg-black/10"
+              >
+                <header class="md:px-4 p-2 text-white text-shadow-lg/30">
+                  <h2 class="md:text-xl tracking-wide text-base font-semibold capitalize">
+                    <span class="no-underline">Read more about the historical event</span>
+                  </h2>
+                </header>                
+              </div>
+            </article>
+          </NavLink>
+        </div>
     <div class="grid gap-4">
       <div class="mx-auto max-w-10/12 grid grid-cols-2 md:grid-cols-4 gap-5 pb-3">
         <IndexSmCard
@@ -55,28 +76,7 @@ import { Image } from "astro:assets";
          
 
         </div>
-        <div class="mx-auto xl:max-w-4/12 md:max-w-2/3  max-w-1/2 h-16">
-          <NavLink href="/about/historical-event" class="no-underline">
-            <article class="relative group overflow-hidden rounded-md shadow-md text-center">
-              <!-- Background image  -->
-              <div class="absolute inset-0">
-                <Image src={cardImage1} alt="" class="w-full h-full object-cover" />
-                <div class="absolute inset-0 bg-black opacity-25"></div>
-              </div>
-              <!-- Text content of the card -->
-              <div
-                class="relative z-10 h-full flex items-center justify-center transition-transform duration-300 transform hover:backdrop-blur-xs bg-black/10"
-              >
-                <header class="md:p-4 p-2 text-white text-shadow-lg/30">
-                  <h2 class="md:text-xl text-base font-semibold capitalize">
-                    <span class="no-underline">Read more about the historical event</span>
-                  </h2>
-                </header>
-                
-              </div>
-            </article>
-          </NavLink>
-        </div>
+       
       <div class="mx-auto max-w-10/12 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-5 pb-3">
           <IndexCard
             image={cardImage1}
